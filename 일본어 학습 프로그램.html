@@ -1,0 +1,1824 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>일본어 학습 프로그램</title>
+<meta name="claude:search" content="한국어 사용자를 위한 단계별 일본어 학습 앱. 히라가나·가타카나, 기초 단어, 한자, 문장과 문법, 실전 문장과 종합 테스트까지 다섯 단계를 차례로 배우고 퀴즈로 합격해요. 원고용지 느낌의 화면에서 발음 듣기, 소리 내어 읽기, 어순 맞추기, 직접 해석하기를 연습해요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: 원고용지(田字格) 느낌의 단일 컬럼 학습 앱. 단계 탭 → 홈 → 학습/퀴즈 설정 → 퀴즈 → 결과 */
+:root{
+  --paper:#f4f6f1; --card:#fcfdfb; --ink:#1b2640; --muted:#5b6579; --line:#d3dbd2;
+  --grid:#86b8a8; --accent:#2b6e60; --on-accent:#ffffff; --soft:#e4efe9;
+  --ok:#23785a; --bad:#c3352a; --stamp:#c8372b;
+  --font-kana:'Klee One','Hiragino Maru Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif;
+  --font-body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111a2c; --card:#18233a; --ink:#e9edf5; --muted:#9ba6bb; --line:#2c3a56;
+    --grid:#3f7468; --accent:#72d2ba; --on-accent:#0d1a18; --soft:#1d3135;
+    --ok:#62d6a3; --bad:#ff7d6e; --stamp:#ff7d6e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111a2c; --card:#18233a; --ink:#e9edf5; --muted:#9ba6bb; --line:#2c3a56;
+  --grid:#3f7468; --accent:#72d2ba; --on-accent:#0d1a18; --soft:#1d3135;
+  --ok:#62d6a3; --bad:#ff7d6e; --stamp:#ff7d6e; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.55;
+  padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.6rem,6vw,2.1rem);line-height:1.2;text-wrap:balance}
+h2{font-size:1.15rem}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1.5px solid var(--line);background:var(--card);padding:.65rem 1rem;border-radius:10px;font-weight:500;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding-inline:.4rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+
+/* stage tabs */
+.stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.stabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stab{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:.6rem .9rem;text-align:left;display:flex;flex-direction:column;min-width:0}
+.stab b{font-size:.75rem;letter-spacing:.08em;color:var(--accent)}
+.stab span{font-weight:700}
+.stab[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* home */
+.hero{display:flex;gap:18px;align-items:center}
+.hero .gbox{width:92px;flex:none;font-size:3rem}
+.hero .gbox.words{font-size:1.5rem}
+.hero > div{min-width:0}
+.progress{display:flex;gap:6px;margin-top:12px}
+.progress i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.progress i.on{background:var(--accent)}
+.mic-status{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.mic-status b{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.mic-status.yes b{background:var(--ok)} .mic-status.no b{background:var(--bad)}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.set{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.set .sample{font-family:var(--font-kana);font-size:2.1rem;letter-spacing:.2em;line-height:1}
+.set .sample.w{font-size:1.45rem;letter-spacing:.04em;line-height:1.25}
+.set .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{font-size:.78rem;font-weight:700;padding:.15rem .55rem;border-radius:6px;white-space:nowrap}
+.badge.pass{color:var(--stamp);border:2px solid var(--stamp);transform:rotate(-4deg)}
+.badge.todo{color:var(--muted);border:1px solid var(--line)}
+.locked{border-style:dashed;background:transparent}
+
+/* glyph box (田字格) */
+.gbox{
+  aspect-ratio:1;border:2px solid var(--grid);border-radius:6px;background-color:var(--card);
+  display:grid;place-items:center;font-family:var(--font-kana);line-height:1;color:var(--ink);
+  background-image:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--grid) calc(50% - .5px),var(--grid) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--grid) calc(50% - .5px),var(--grid) calc(50% + .5px),transparent calc(50% + .5px));
+}
+.gbox span{position:relative}
+/* word box: 한 줄 원고용지 */
+.wbox{
+  width:min(100%,420px);min-height:150px;border:2px solid var(--grid);border-radius:6px;background-color:var(--card);
+  display:grid;place-items:center;padding:18px 14px;text-align:center;
+  background-image:linear-gradient(to bottom,transparent calc(50% - .5px),var(--grid) calc(50% - .5px),var(--grid) calc(50% + .5px),transparent calc(50% + .5px));
+}
+.wbox .ww{font-family:var(--font-kana);font-size:clamp(2.1rem,10vw,3.2rem);line-height:1.2;overflow-wrap:anywhere;background:var(--card);padding:0 .3em;position:relative}
+.wbox .wmean{font-size:1.7rem;font-weight:700;overflow-wrap:anywhere;background:var(--card);padding:0 .3em;position:relative}
+
+/* study table (kana) */
+.chart{display:flex;flex-direction:column;gap:8px}
+.crow{display:grid;grid-template-columns:2.6rem repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+.crow .lab{font-family:var(--font-kana);color:var(--muted);display:grid;place-items:center;font-size:.9rem}
+.cell{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.cell:hover,.cell.playing{border-color:var(--accent);background:var(--soft)}
+.cell .k{font-family:var(--font-kana);font-size:1.7rem;line-height:1.15}
+.cell .r{font-size:.72rem;color:var(--muted)}
+.cell .h{font-size:.82rem;font-weight:500}
+.cell.empty{border-color:transparent;background:transparent;pointer-events:none}
+
+/* study list (words) */
+.wlist2{display:flex;flex-direction:column;gap:8px}
+.wrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;width:100%}
+.wrow:hover,.wrow.playing{border-color:var(--accent);background:var(--soft)}
+.wrow .ww{font-family:var(--font-kana);font-size:1.5rem;line-height:1.25;display:block;overflow-wrap:anywhere}
+.wrow .wr{font-size:.8rem;color:var(--muted)}
+.wrow .wm{font-weight:500;overflow-wrap:anywhere}
+.veil{filter:blur(6px);user-select:none}
+.wrow .spk{display:grid;place-items:center;color:var(--accent)}
+
+/* setup */
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:.6rem 1rem;min-height:44px;font-weight:500}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+
+/* quiz */
+.qhead{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qnum{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px}
+.stage .gbox{width:min(62vw,250px);font-size:min(30vw,7.5rem)}
+.prompt{text-align:center;color:var(--muted)}
+.mic{width:84px;height:84px;border-radius:50%;border:none;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.mic.live{animation:pulse 1.3s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none;outline:4px solid var(--soft)}}
+.heard{min-height:2rem;font-family:var(--font-kana);font-size:1.3rem;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:420px}
+.choice{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:.9rem .6rem;font-size:1.3rem;font-weight:500;min-height:56px;overflow-wrap:anywhere}
+.choice.txt{font-size:1.05rem}
+.choice.jp{font-family:var(--font-kana);font-size:1.45rem}
+.choice:hover{border-color:var(--accent)}
+.typed{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px}
+.typed input{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:.65rem .8rem;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.verdict{display:flex;gap:14px;align-items:center;width:100%;max-width:420px}
+.verdict .mark{font-size:3.4rem;line-height:1;font-weight:700;width:64px;text-align:center}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.verdict p{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.verdict b{font-size:1.2rem}
+.answer{width:100%;max-width:420px;display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 14px}
+.answer .k{font-family:var(--font-kana);font-size:2rem;line-height:1.1;overflow-wrap:anywhere}
+.answer .k.w{font-size:1.5rem}
+.answer .t{flex:1;min-width:0}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn:hover{border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted);text-align:center;max-width:420px}
+
+/* match game */
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:520px}
+.mcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mbtn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:.6rem .5rem;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:500;text-align:center;overflow-wrap:anywhere}
+.mbtn .ww{font-family:var(--font-kana);font-size:1.3rem;line-height:1.2}
+.mbtn .wr{font-size:.72rem;color:var(--muted)}
+.mbtn:hover{border-color:var(--accent)}
+.mbtn.sel{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.mbtn.done{opacity:.45;border-style:dashed;cursor:default}
+.mbtn.bad{border-color:var(--bad);color:var(--bad)}
+
+/* result */
+.hanko{display:inline-grid;place-items:center;width:84px;height:84px;border:4px double var(--stamp);border-radius:50%;color:var(--stamp);font-family:var(--font-kana);font-weight:600;font-size:1.5rem;transform:rotate(-8deg)}
+.wlist{display:flex;flex-direction:column;gap:8px}
+.witem{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+.witem .k{font-family:var(--font-kana);font-size:1.6rem;min-width:2.2rem;text-align:center;overflow-wrap:anywhere}
+.witem .k.w{font-size:1.2rem;text-align:left;min-width:0;flex:0 1 7.5rem}
+.witem .t{flex:1;min-width:0}
+.set .top .btn{white-space:nowrap;flex:none}
+.bk textarea{width:100%;min-height:84px;font:inherit;font-size:.8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:.5rem;word-break:break-all}
+
+/* stage 3: 한자 */
+.stab b{overflow-wrap:anywhere}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.kcard{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.kcard:hover{border-color:var(--accent);background:var(--soft)}
+.kcard .kk{font-family:var(--font-kana);font-size:2.4rem;line-height:1.15}
+.kcard .km{font-weight:700;font-size:.9rem;text-align:center;overflow-wrap:anywhere}
+.kcard .ks{font-size:.78rem;color:var(--muted)}
+.kdetail{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center}
+.gbox.kbig{width:100%;font-size:min(30vw,6.5rem);cursor:pointer;padding:0}
+.ktags{display:grid;grid-template-columns:1fr;gap:8px;min-width:0}
+.kt{background:var(--soft);border-radius:10px;padding:7px 12px;min-width:0}
+.kt small{display:block;color:var(--muted);font-size:.72rem;letter-spacing:.04em}
+.kt b{font-family:var(--font-kana);font-size:1.05rem;overflow-wrap:anywhere}
+@media (max-width:440px){.kdetail{grid-template-columns:1fr}.gbox.kbig{width:min(62vw,230px);justify-self:center}}
+.story{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.story p{line-height:1.7}
+.pad{align-items:center}
+.pad canvas{width:min(100%,300px);aspect-ratio:1;touch-action:none;border:2px solid var(--grid);border-radius:6px;background:var(--card);cursor:crosshair}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* stage 4·5: 문장 */
+.jp{font-family:var(--font-kana)}
+ruby rt{font-family:var(--font-kana);font-size:.5em;color:var(--muted);font-weight:400}
+.gram{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.gp{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gp b{font-family:var(--font-kana);font-size:1.15rem;color:var(--accent);overflow-wrap:anywhere}
+.gp .gm{font-weight:700;font-size:.92rem}
+.gp p{font-size:.85rem;color:var(--muted)}
+.slist{display:flex;flex-direction:column;gap:8px}
+.srow{border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-width:0}
+.srow.open{border-color:var(--accent)}
+.shead{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:none;border:0;padding:10px 14px}
+.sj{font-family:var(--font-kana);font-size:1.35rem;line-height:2;overflow-wrap:anywhere}
+.sr{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.sk{font-weight:500}
+.sbody{border-top:1px dashed var(--line);padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.toks{display:flex;flex-wrap:wrap;gap:6px}
+.tk{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:8px;padding:4px 8px;min-width:0}
+.tk b{font-family:var(--font-kana);font-size:1.1rem;font-weight:400}
+.tk small{font-size:.68rem;color:var(--muted)}
+.tk i{font-style:normal;font-size:.75rem;font-weight:500}
+.sbox{width:min(100%,560px);border:2px solid var(--grid);border-radius:6px;background:var(--card);padding:14px 16px;text-align:center;font-family:var(--font-kana);font-size:clamp(1.35rem,5.5vw,1.9rem);line-height:2.1;overflow-wrap:anywhere}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--accent);margin:0 .15em;line-height:1.2}
+.chip.sm{min-height:36px;padding:.35rem .8rem;font-size:.85rem}
+.build{width:min(100%,560px);min-height:70px;border:2px dashed var(--grid);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.tpool{width:min(100%,560px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tok{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:.35rem .75rem;min-height:44px;font-family:var(--font-kana);font-size:1.2rem;line-height:1.6}
+.tok:hover{border-color:var(--accent)}
+.tok.on{background:var(--soft);border-color:var(--accent)}
+.tok.ghost{opacity:.3;border-style:dashed;display:inline-grid;place-items:center}
+.typed textarea{font:inherit;font-size:1rem;padding:.65rem .8rem;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:76px;resize:vertical}
+.sans{width:100%;max-width:560px;background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.sans .sj{font-size:1.3rem}
+.sans .iconbtn{grid-row:1;grid-column:2}
+.sans > :not(.iconbtn){grid-column:1}
+.witem.s .sj{font-size:1.1rem;line-height:1.9}
+.arow{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 3.2rem;gap:10px;align-items:center}
+.abar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.abar i{display:block;height:100%;background:var(--accent)}
+.abar i.low{background:var(--bad)}
+.arow b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================
+   데이터 1단계: 문자 (히라가나 / 가타카나 / 탁음·반탁음)
+   ===================================================== */
+const BASIC=[
+ ['あ行',['あ,a,아','い,i,이','う,u,우','え,e,에','お,o,오']],
+ ['か行',['か,ka,카/가','き,ki,키/기','く,ku,쿠/구','け,ke,케/게','こ,ko,코/고']],
+ ['さ行',['さ,sa,사','し,shi,시','す,su,스','せ,se,세','そ,so,소']],
+ ['た行',['た,ta,타/다','ち,chi,치/지','つ,tsu,츠/쓰','て,te,테/데','と,to,토/도']],
+ ['な行',['な,na,나','に,ni,니','ぬ,nu,누','ね,ne,네','の,no,노']],
+ ['は行',['は,ha,하','ひ,hi,히','ふ,fu,후','へ,he,헤','ほ,ho,호']],
+ ['ま行',['ま,ma,마','み,mi,미','む,mu,무','め,me,메','も,mo,모']],
+ ['や行',['や,ya,야','','ゆ,yu,유','','よ,yo,요']],
+ ['ら行',['ら,ra,라','り,ri,리','る,ru,루','れ,re,레','ろ,ro,로']],
+ ['わ行',['わ,wa,와','','','','を,wo,오']],
+ ['ん',['ん,n,응/은/운','','','','']]
+];
+const DAKU=[
+ ['が行',['が,ga,가/카','ぎ,gi,기','ぐ,gu,구','げ,ge,게','ご,go,고']],
+ ['ざ行',['ざ,za,자','じ,ji,지','ず,zu,즈','ぜ,ze,제','ぞ,zo,조']],
+ ['だ行',['だ,da,다','ぢ,ji,지','づ,zu,즈','で,de,데','ど,do,도']],
+ ['ば行',['ば,ba,바','び,bi,비','ぶ,bu,부','べ,be,베','ぼ,bo,보']],
+ ['ぱ行',['ぱ,pa,파','ぴ,pi,피','ぷ,pu,푸','ぺ,pe,페','ぽ,po,포']]
+];
+const ALT_ROMAJI={'し':['si'],'ち':['ti'],'つ':['tu'],'ふ':['hu'],'を':['o'],'じ':['zi'],'ぢ':['di','zi'],'づ':['du','zu'],'ん':['nn','m']};
+const ALIAS={'を':['お'],'ぢ':['じ'],'づ':['ず'],'は':[],'ん':['む']};
+/* 음성 인식이 한 글자를 한자로 돌려주는 경우 */
+const HOMO={あ:'亜阿',い:'胃意井',う:'宇',え:'絵江柄',お:'尾緒',か:'蚊課可',き:'木気黄',く:'九区苦',け:'毛気',こ:'子個湖',さ:'差左',し:'四市死詩',す:'酢巣',せ:'瀬背',そ:'祖素',た:'田他',ち:'血地知',つ:'都',て:'手',と:'戸十都',な:'名菜',に:'二荷',ぬ:'沼',ね:'根音値',の:'野',は:'歯葉羽派',ひ:'日火非',ふ:'府負',へ:'部屁',ほ:'穂帆',ま:'間魔',み:'身実三見',む:'無六',め:'目芽',も:'毛',や:'矢屋家',ゆ:'湯',よ:'四世夜',ら:'等',り:'理里利',る:'流',れ:'例礼',ろ:'路',わ:'輪和我',を:'尾緒',ん:'運',が:'我画蛾',ぎ:'義議',ぐ:'具',げ:'毛',ご:'五語後',ざ:'座',じ:'時字',ず:'図',ぜ:'是',ぞ:'像',だ:'打',で:'出',ど:'度土',ば:'場馬',び:'美',ぶ:'無',べ:'辺',ぼ:'棒',ぱ:'派',ぴ:'',ぷ:'',ぺ:'',ぽ:''};
+
+/* =====================================================
+   데이터 2단계: 주제별 기초 생활 단어
+   형식: 'かな|romaji|뜻|한자,숫자 등 음성 인식 대체 표기'
+   ===================================================== */
+const TOPICS=[
+ {id:'w-greet',name:'인사 표현',words:[
+  'こんにちは|konnichiwa|안녕하세요|今日は','おはよう|ohayou|좋은 아침|お早う','こんばんは|konbanwa|좋은 저녁|今晩は',
+  'ありがとう|arigatou|고마워요|有難う','すみません|sumimasen|죄송합니다|','ごめんなさい|gomennasai|미안해요|御免なさい',
+  'さようなら|sayounara|안녕히 가세요|左様なら','おやすみ|oyasumi|잘 자요|お休み','はい|hai|네|','いいえ|iie|아니요|']},
+ {id:'w-num',name:'숫자',words:[
+  'いち|ichi|1 (하나)|一,1','に|ni|2 (둘)|二,2','さん|san|3 (셋)|三,3','よん|yon|4 (넷)|四,4','ご|go|5 (다섯)|五,5',
+  'ろく|roku|6 (여섯)|六,6','なな|nana|7 (일곱)|七,7','はち|hachi|8 (여덟)|八,8','きゅう|kyuu|9 (아홉)|九,9','じゅう|juu|10 (열)|十,10']},
+ {id:'w-family',name:'가족과 사람',words:[
+  'かぞく|kazoku|가족|家族','おとうさん|otousan|아버지|お父さん','おかあさん|okaasan|어머니|お母さん',
+  'おにいさん|oniisan|형·오빠|お兄さん','おねえさん|oneesan|누나·언니|お姉さん','おとうと|otouto|남동생|弟',
+  'いもうと|imouto|여동생|妹','ともだち|tomodachi|친구|友達','せんせい|sensei|선생님|先生','がくせい|gakusei|학생|学生']},
+ {id:'w-food',name:'음식과 음료',words:[
+  'みず|mizu|물|水','おちゃ|ocha|차 (음료)|お茶','コーヒー|koohii|커피|珈琲','ごはん|gohan|밥|ご飯','パン|pan|빵|',
+  'たまご|tamago|달걀|卵','さかな|sakana|생선|魚','にく|niku|고기|肉','やさい|yasai|채소|野菜','りんご|ringo|사과|林檎']},
+ {id:'w-nature',name:'동물과 자연',words:[
+  'いぬ|inu|개|犬','ねこ|neko|고양이|猫','とり|tori|새|鳥','うま|uma|말 (동물)|馬','き|ki|나무|木',
+  'はな|hana|꽃|花','やま|yama|산|山','かわ|kawa|강|川','うみ|umi|바다|海','そら|sora|하늘|空']},
+ {id:'w-place',name:'장소와 교통',words:[
+  'いえ|ie|집|家','がっこう|gakkou|학교|学校','えき|eki|역|駅','くうこう|kuukou|공항|空港','びょういん|byouin|병원|病院',
+  'ぎんこう|ginkou|은행|銀行','みせ|mise|가게|店','でんしゃ|densha|전철|電車','バス|basu|버스|','タクシー|takushii|택시|']},
+ {id:'w-time',name:'시간과 요일',words:[
+  'きょう|kyou|오늘|今日','あした|ashita|내일|明日','きのう|kinou|어제|昨日','いま|ima|지금|今','あさ|asa|아침|朝',
+  'ひる|hiru|낮|昼','よる|yoru|밤|夜','げつようび|getsuyoubi|월요일|月曜日','にちようび|nichiyoubi|일요일|日曜日','まいにち|mainichi|매일|毎日']},
+ {id:'w-body',name:'몸',words:[
+  'あたま|atama|머리|頭','かお|kao|얼굴|顔','め|me|눈|目','みみ|mimi|귀|耳','くち|kuchi|입|口',
+  'て|te|손|手','あし|ashi|발·다리|足,脚','おなか|onaka|배|お腹','せなか|senaka|등|背中','からだ|karada|몸|体']},
+ {id:'w-thing',name:'사물',words:[
+  'ほん|hon|책|本','えんぴつ|enpitsu|연필|鉛筆','かばん|kaban|가방|鞄','とけい|tokei|시계|時計','くるま|kuruma|자동차|車',
+  'でんわ|denwa|전화|電話','かさ|kasa|우산|傘','つくえ|tsukue|책상|机','いす|isu|의자|椅子','テレビ|terebi|텔레비전|']}
+];
+
+const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const toHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function buildKana(rows,script){
+  const items=[];
+  const table=rows.map(([label,cells])=>({label,cells:cells.map(c=>{
+    if(!c) return null;
+    const [k,r,h]=c.split(',');
+    const it={id:script+':'+k,kind:'kana',base:k,k:script==='k'?toKata(k):k,r,h:h.split('/'),script};
+    items.push(it); return it;
+  })}));
+  return {items,table};
+}
+function buildWords(t){
+  return t.words.map(line=>{
+    const [w,r,m,alt]=line.split('|');
+    return {id:'w:'+w,kind:'word',topic:t.id,base:w,k:w,w,r,m,h:[m],alt:alt?alt.split(','):[]};
+  });
+}
+const SETS=[
+  {id:'hira',stage:1,kind:'kana',name:'히라가나',meta:'기본 46자',sample:'あいう',rows:BASIC,script:'h'},
+  {id:'kata',stage:1,kind:'kana',name:'가타카나',meta:'기본 46자',sample:'アイウ',rows:BASIC,script:'k'},
+  {id:'hira-d',stage:1,kind:'kana',name:'히라가나 탁음·반탁음',meta:'25자',sample:'がざぱ',rows:DAKU,script:'h'},
+  {id:'kata-d',stage:1,kind:'kana',name:'가타카나 탁음·반탁음',meta:'25자',sample:'ガザパ',rows:DAKU,script:'k'}
+];
+const ALL=new Map();
+SETS.forEach(s=>{const b=buildKana(s.rows,s.script);s.items=b.items;s.table=b.table;s.items.forEach(i=>ALL.set(i.id,i));});
+const WSETS=TOPICS.map(t=>{
+  const items=buildWords(t);
+  items.forEach(i=>ALL.set(i.id,i));
+  return {id:t.id,stage:2,kind:'word',name:t.name,meta:items.length+'단어',sample:items.slice(0,2).map(i=>i.w).join(' · '),items};
+});
+const WORDS=WSETS.reduce((a,s)=>a.concat(s.items),[]);
+
+
+/* =====================================================
+   데이터 3~5단계: 한자 / 문장 (+ 가나 → 로마자 변환)
+   ===================================================== */
+const KR={};
+[BASIC,DAKU].forEach(rows=>rows.forEach(([lab,cells])=>cells.forEach(c=>{if(c){const p=c.split(',');KR[p[0]]=p[1];}})));
+KR['を']='o';
+const SMALLK={'ゃ':'a','ゅ':'u','ょ':'o'};
+function kanaToRomaji(src){
+  const s=toHira(String(src||''));
+  let out='',i=0,dbl=false;
+  while(i<s.length){
+    const c=s[i];
+    if(c==='{'){const j=s.indexOf('}',i);const p=s.slice(i+1,j);out+=(p==='は'?'wa':p==='へ'?'e':(KR[p]||''));i=j+1;continue;}
+    if(c==='っ'){dbl=true;i++;continue;}
+    if(c==='ー'){out+=out.slice(-1);i++;continue;}
+    if(c==='ん'){out+='n';i++;continue;}
+    let r=KR[c];
+    if(!r){i++;continue;}
+    const nx=s[i+1];
+    if(nx&&SMALLK[nx]){r=(c==='し')?'sh':(c==='じ')?'j':(c==='ち')?'ch':r.slice(0,-1)+'y';r+=SMALLK[nx];i++;}
+    if(dbl){r=r[0]+r;dbl=false;}
+    out+=r;i++;
+  }
+  return out;
+}
+
+/* 한자: 'K|뜻|한국 한자음|음독|훈독|획수|외우기 이야기|단어,읽기,뜻;단어,읽기,뜻' */
+const KANJI_RAW=[
+ {id:'k-num',name:'숫자 한자',sample:'一二三',intro:'가장 쉬운 한자부터 시작해요. 一·二·三은 가로선의 개수가 곧 숫자예요. 한국 한자음(일·이·삼·사·오…)과 일본 음독(イチ·ニ·サン·シ·ゴ)이 닮아서 한국어 한자음을 힌트로 쓰면 쉬워요.',rows:[
+  '一|하나|일|イチ|ひと(つ)|1|가로선 하나, 숫자 1 그대로예요.|一人,ひとり,한 사람;一月,いちがつ,1월',
+  '二|둘|이|ニ|ふた(つ)|2|가로선이 두 개예요. 선의 개수만 세면 돼요.|二人,ふたり,두 사람;二月,にがつ,2월',
+  '三|셋|삼|サン|みっ(つ)|3|가로선이 세 개예요. 위에서부터 하나, 둘, 셋!|三人,さんにん,세 사람;三月,さんがつ,3월',
+  '四|넷|사|シ|よん・よっ(つ)|5|네모 방 안에 사람 두 명이 들어앉은 모양이에요. 사각형 방의 넷!|四月,しがつ,4월;四人,よにん,네 사람',
+  '五|다섯|오|ゴ|いつ(つ)|4|가로선 사이에 엇갈린 선이 끼어 있어요. 손가락 다섯 개를 겹쳐 쥔 모양이라고 생각해요.|五月,ごがつ,5월;五人,ごにん,다섯 사람',
+  '六|여섯|육|ロク|むっ(つ)|4|지붕(亠) 아래 두 다리(八)가 있어요. 한 지붕 아래 여섯 식구!|六月,ろくがつ,6월;六人,ろくにん,여섯 사람',
+  '七|일곱|칠|シチ|なな(つ)|2|가로선을 세로선이 꺾어 자르는 모양이에요. 행운의 숫자 7의 꺾인 모양과 닮았어요.|七月,しちがつ,7월;七つ,ななつ,일곱 개',
+  '八|여덟|팔|ハチ|やっ(つ)|2|아래로 벌어진 모양이에요. 부채가 활짝 펼쳐지듯 넓게 퍼지면 여덟!|八月,はちがつ,8월;八つ,やっつ,여덟 개',
+  '九|아홉|구|キュウ・ク|ここの(つ)|2|숫자 9처럼 끝이 꼬부라진 갈고리 모양이에요.|九月,くがつ,9월;九つ,ここのつ,아홉 개',
+  '十|열|십|ジュウ|とお|2|가로선과 세로선이 만난 열십자(十)예요. 모양이 그대로 십!|十月,じゅうがつ,10월;十人,じゅうにん,열 사람'
+ ]},
+ {id:'k-nature',name:'자연과 요일',sample:'日月火',intro:'해·달·불·물·나무·쇠·흙은 요일 이름이에요. 일요일(日曜日)처럼 달력에서 매일 만나서 금방 익숙해져요. 참고로 요일의 曜(요일)는 \'○曜日\'로 통째로 외우면 돼요.',rows:[
+  '日|날·해|일|ニチ・ジツ|ひ・か|4|해를 그린 네모 모양에서 나왔어요. 가운데 선은 햇무리예요.|日曜日,にちようび,일요일;日本,にほん,일본',
+  '月|달|월|ゲツ・ガツ|つき|4|초승달을 옆에서 본 모양이에요. 안쪽 두 줄은 달의 무늬예요.|月曜日,げつようび,월요일;月,つき,달',
+  '火|불|화|カ|ひ|4|활활 타오르며 불똥이 튀는 모양이에요.|火曜日,かようび,화요일;火山,かざん,화산',
+  '水|물|수|スイ|みず|4|가운데 흐름 양옆으로 물방울이 튀는 모양이에요.|水曜日,すいようび,수요일;水,みず,물',
+  '木|나무|목|モク・ボク|き|4|줄기와 가지, 뿌리가 있는 나무 모양 그대로예요.|木曜日,もくようび,목요일;木,き,나무',
+  '金|쇠·돈|금|キン|かね|8|땅(土) 속에 반짝이는 금속 알갱이가 박힌 모양이에요.|金曜日,きんようび,금요일;お金,おかね,돈',
+  '土|흙|토|ド・ト|つち|3|땅 위로 싹이 올라온 모양이에요.|土曜日,どようび,토요일;土,つち,흙',
+  '山|산|산|サン|やま|3|봉우리가 셋 솟은 산 모양이에요.|山,やま,산;火山,かざん,화산',
+  '川|내·강|천|セン|かわ|3|물이 세 줄기로 흘러가는 모양이에요.|川,かわ,강;小川,おがわ,시냇물',
+  '田|밭·논|전|デン|た|5|둑으로 나뉜 네모난 논밭 모양이에요.|田んぼ,たんぼ,논;田中,たなか,다나카(성씨)'
+ ]},
+ {id:'k-body',name:'사람과 몸',sample:'人口目',intro:'사람과 몸을 나타내는 한자는 모양 자체가 그림이에요. 그림을 떠올리면서 외우면 오래 기억에 남아요.',rows:[
+  '人|사람|인|ジン・ニン|ひと|2|사람이 옆으로 서서 걸어가는 모습이에요.|人,ひと,사람;日本人,にほんじん,일본 사람',
+  '口|입|구|コウ・ク|くち|3|입을 벌린 네모 모양이에요.|口,くち,입;出口,でぐち,출구',
+  '目|눈|목|モク|め|5|눈동자가 있는 눈을 세로로 세운 모양이에요.|目,め,눈;二つ目,ふたつめ,두 번째',
+  '耳|귀|이|ジ|みみ|6|손잡이가 달린 귀 모양을 그대로 본뜬 글자예요.|耳,みみ,귀',
+  '手|손|수|シュ|て|4|손가락을 펼친 손 모양이에요.|手,て,손;上手,じょうず,잘함',
+  '足|발·다리|족|ソク|あし・た(りる)|7|무릎(口)과 발(止)이 이어진 다리 모양이에요.|足,あし,발',
+  '力|힘|력|リョク・リキ|ちから|2|팔뚝에 불끈 힘을 준 모양이에요.|力,ちから,힘',
+  '女|여자|녀|ジョ|おんな|3|무릎을 꿇고 앉은 여성의 모습이에요.|女,おんな,여자;女の子,おんなのこ,여자아이',
+  '男|남자|남|ダン・ナン|おとこ|7|밭(田)에서 힘(力)쓰는 사람이 남자예요.|男,おとこ,남자;男の子,おとこのこ,남자아이',
+  '子|아이|자|シ|こ|3|두 팔을 벌린 아기의 모습이에요.|子,こ,아이;子ども,こども,어린이'
+ ]},
+ {id:'k-basic',name:'크기와 방향',sample:'大小中',intro:'크기와 방향, 들어가고 나가는 한자예요. 위·아래·왼쪽·오른쪽은 길 찾기와 안내판에서 가장 많이 볼 수 있어요. 出口(출구)·入口(입구)는 꼭 외워 두세요.',rows:[
+  '大|크다|대|ダイ・タイ|おお(きい)|3|사람(人)이 팔을 크게 벌린 모양이에요.|大きい,おおきい,크다;大学,だいがく,대학',
+  '小|작다|소|ショウ|ちい(さい)・こ・お|3|작은 점이 양옆에 흩어진 모양이에요.|小さい,ちいさい,작다;小学生,しょうがくせい,초등학생',
+  '中|가운데|중|チュウ|なか|4|네모(口)를 세로선이 꿰뚫은 모양, 한가운데예요.|中,なか,안·속;中国,ちゅうごく,중국',
+  '上|위|상|ジョウ|うえ・あ(がる)|3|가로선 위에 점이 올라가 있는 모양이에요.|上,うえ,위;上手,じょうず,잘함',
+  '下|아래|하|カ・ゲ|した・さ(がる)|3|가로선 아래에 점이 매달려 있는 모양이에요.|下,した,아래;下手,へた,서투름',
+  '左|왼쪽|좌|サ|ひだり|5|공구(工)를 잡는 왼손(ナ) 모양이에요. 왼쪽은 工 위에 ナ!|左,ひだり,왼쪽;左手,ひだりて,왼손',
+  '右|오른쪽|우|ウ・ユウ|みぎ|5|밥 먹는 오른손(ナ)과 입(口)이에요. 오른손으로 먹으니 오른쪽!|右,みぎ,오른쪽;右手,みぎて,오른손',
+  '出|나가다|출|シュツ|で(る)・だ(す)|5|산(山)이 겹쳐 솟아 나오는 모양이에요.|出口,でぐち,출구;出る,でる,나가다',
+  '入|들어가다|입|ニュウ|い(る)・はい(る)|2|사람이 문 안으로 비집고 들어가는 모양이에요.|入口,いりぐち,입구;入る,はいる,들어가다',
+  '本|책·근본|본|ホン|もと|5|나무(木)의 뿌리에 선을 그어 \'근본\'을 나타내요. 책의 뜻도 있어요.|本,ほん,책;日本,にほん,일본'
+ ]},
+ {id:'k-life',name:'학교와 생활',sample:'学校先',intro:'2단계에서 배운 단어(学校·先生·友だち…)의 한자 표기를 이제 읽을 수 있어요. 한 글자씩 뜻을 알면 단어의 뜻이 보여요. 学生은 \'배우는 사람\', 先生은 \'먼저 태어난 사람\'이에요.',rows:[
+  '学|배우다|학|ガク|まな(ぶ)|8|지붕 아래서 아이(子)가 배우는 모양이에요.|学生,がくせい,학생;学校,がっこう,학교',
+  '校|학교|교|コウ||10|나무(木)로 만든 책상이 사귀듯(交) 줄지어 놓인 곳, 학교예요.|学校,がっこう,학교',
+  '先|먼저|선|セン|さき|6|앞서 걷는 사람(儿)의 발끝이에요. 선생님은 \'먼저 태어난 사람\'!|先生,せんせい,선생님;先月,せんげつ,지난달',
+  '生|나다·살다|생|セイ・ショウ|い(きる)・う(まれる)・なま|5|땅(土)에서 싹이 돋아나는 모양, 태어나고 살아요.|学生,がくせい,학생;生まれる,うまれる,태어나다',
+  '年|해·나이|년|ネン|とし|6|벼가 한 해 동안 자라 익는 모양이에요.|一年,いちねん,1년;年,とし,해·나이',
+  '友|친구|우|ユウ|とも|4|두 손(ナ과 又)을 맞잡은 친구 모양이에요.|友だち,ともだち,친구',
+  '車|차·수레|차|シャ|くるま|7|바퀴 달린 수레를 위에서 내려다본 모양이에요.|車,くるま,자동차;電車,でんしゃ,전철',
+  '国|나라|국|コク|くに|8|경계(囗) 안에 보물(玉)이 있는 나라 모양이에요.|国,くに,나라;中国,ちゅうごく,중국',
+  '白|희다|백|ハク|しろ(い)|5|해(日) 위로 빛이 한 줄 뻗어 하얗게 빛나는 모양이에요.|白い,しろい,하얗다;白,しろ,흰색',
+  '名|이름|명|メイ・ミョウ|な|6|저녁(夕)에는 어두워서 입(口)으로 이름을 불렀어요.|名前,なまえ,이름;有名,ゆうめい,유명'
+ ]}
+];
+const KSETS=KANJI_RAW.map(s=>{
+  const items=s.rows.map(line=>{
+    const f=line.split('|');
+    const words=(f[7]||'').split(';').filter(Boolean).map(x=>{const p=x.split(',');return {w:p[0],r:p[1],m:p[2],rom:kanaToRomaji(p[1])};});
+    return {id:'kj:'+f[0],kind:'kanji',set:s.id,k:f[0],mean:f[1],kor:f[2],on:f[3],kun:f[4],strokes:Number(f[5]),story:f[6],words,base:words[0].r,h:[f[1]],r:f[3]};
+  });
+  return {id:s.id,stage:3,kind:'kanji',name:s.name,meta:items.length+'글자',sample:s.sample,intro:s.intro,items};
+});
+const KANJI_ALL=KSETS.reduce((a,s)=>a.concat(s.items),[]);
+const KWORDS_ALL=KANJI_ALL.reduce((a,k)=>a.concat(k.words.map(w=>Object.assign({of:k.id},w))),[]);
+KANJI_ALL.forEach(k=>ALL.set(k.id,k));
+
+
+/* =====================================================
+   데이터 4단계: 문장과 문법 / 5단계: 실전 응용
+   한 줄 형식: '표기 조각|읽기 조각|조각 뜻|해석|채점 낱말|빈칸 오답|해설'
+   - 조각은 / 로 나누고, 빈칸 문제로 쓸 조각 앞에 * 를 붙여요.
+   - 읽기의 {は}{へ} 는 조사라서 wa / e 로 읽어요.
+   - 채점 낱말: ; 로 묶음을 나누고 , 는 같은 뜻의 다른 표현이에요.
+   ===================================================== */
+const GRAMMAR_RAW=[
+ {id:'s-desu',name:'명사 문장 ~です',sample:'です',intro:'일본어 문장의 기본 틀이에요. \'A는 B입니다\'를 말하고, 부정과 질문으로 바꿔 봐요. 어순이 한국어와 같아서 조사만 알면 바로 읽을 수 있어요.',
+  points:[
+   ['AはBです','A는 B입니다','조사 は는 [ha]가 아니라 [wa]로 읽어요. です는 \'~입니다\'로 문장을 정중하게 끝내요.'],
+   ['AはBではありません','A는 B가 아닙니다','です의 부정이에요. 말할 때는 じゃありません도 많이 써요.'],
+   ['AはBですか','A는 B입니까?','문장 끝에 か를 붙이면 질문이 돼요. 대답은 はい(네) / いいえ(아니요).'],
+   ['AもBです','A도 B입니다','も는 \'~도\'예요. は 자리에 들어가요.'],
+   ['AのB','A의 B','の는 명사와 명사를 이어 \'~의\'를 나타내요.']],
+  rows:[
+   'わたし/*は/学生/です。|わたし/{は}/がくせい/です|나/~은·는/학생/~입니다|나는 학생입니다.|학생|を,に,で|わたし는 \'나·저\'예요. 조사 は는 [wa]로 읽어요.',
+   '山田さん/は/先生/*です。|やまださん/{は}/せんせい/です|야마다 씨/~은·는/선생님/~입니다|야마다 씨는 선생님입니다.|야마다;선생님|ですか,ではありません,でした|さん은 이름 뒤에 붙이는 \'~씨\'예요. 자기 이름에는 붙이지 않아요.',
+   'わたし/は/先生/*ではありません。|わたし/{は}/せんせい/ではありません|나/~은·는/선생님/~이 아닙니다|나는 선생님이 아닙니다.|선생님;아닙,아니에요,아니야,아니다|です,ですか,でした|ではありません은 です의 부정이에요.',
+   'キムさん/は/韓国人/*ですか。|キムさん/{は}/かんこくじん/ですか|김 씨/~은·는/한국인/~입니까|김 씨는 한국인입니까?|김;한국|です,ではありません,でした|문장 끝의 か는 물음표 역할을 해요. 人(じん)이 나라 이름 뒤에 붙으면 \'~사람\'이에요.',
+   'はい、/わたし/*も/韓国人/です。|はい/わたし/も/かんこくじん/です|네/나/~도/한국인/~입니다|네, 저도 한국인입니다.|네,예;저도,나도;한국|は,の,を|も는 \'~도\'예요. 앞사람과 같을 때 써요.',
+   '山田さん/は/わたし/*の/友だち/です。|やまださん/{は}/わたし/の/ともだち/です|야마다 씨/~은·는/나/~의/친구/~입니다|야마다 씨는 내 친구입니다.|야마다;친구|は,を,も|わたしの友だち = 내 친구. の가 명사 두 개를 이어 줘요.',
+   'いいえ、/わたし/*は/日本人/ではありません。|いいえ/わたし/{は}/にほんじん/ではありません|아니요/나/~은·는/일본인/~이 아닙니다|아니요, 저는 일본인이 아닙니다.|아니요,아뇨;일본;아닙,아니에요,아니야,아니다|を,に,の|대답할 때 はい / いいえ를 먼저 말해요.',
+   '今日/は/月曜日/*です。|きょう/{は}/げつようび/です|오늘/~은·는/월요일/~입니다|오늘은 월요일입니다.|오늘;월요일|ですか,ではありません,でした|今日(きょう)는 두 글자를 통째로 읽는 특별한 읽기예요.'
+  ]},
+ {id:'s-kore',name:'이것·여기·누구',sample:'これ',intro:'물건과 장소를 가리키는 말, 그리고 \'무엇·누구·어디\'를 묻는 말이에요. こ(가까이)·そ(상대 쪽)·あ(멀리)·ど(질문)의 규칙만 알면 한꺼번에 외워져요.',
+  points:[
+   ['これ・それ・あれ','이것·그것·저것','나에게 가까우면 これ, 상대에게 가까우면 それ, 둘 다에게 멀면 あれ. 혼자 명사처럼 써요.'],
+   ['この・その・あの + 명사','이·그·저 + 명사','뒤에 꼭 명사가 와요. この本(이 책), あの人(저 사람).'],
+   ['ここ・そこ・あそこ','여기·거기·저기','장소를 가리켜요. 물을 때는 どこ(어디).'],
+   ['何・だれ・どこ','무엇·누구·어디','묻고 싶은 자리에 넣고 문장 끝에 か를 붙여요.']],
+  rows:[
+   'これ/*は/本/です。|これ/{は}/ほん/です|이것/~은·는/책/~입니다|이것은 책입니다.|이것,이거;책|を,に,で|',
+   'それ/は/わたし/*の/かばん/です。|それ/{は}/わたし/の/かばん/です|그것/~은·는/나/~의/가방/~입니다|그것은 내 가방입니다.|그것,그거;가방|を,が,に|',
+   'あれ/は/*何/ですか。|あれ/{は}/なん/ですか|저것/~은·는/무엇/~입니까|저것은 무엇입니까?|저것,저거;무엇,뭐|だれ,どこ,いつ|何은 です 앞에서 なん으로 읽어요.',
+   '*この/かさ/は/だれ/の/ですか。|この/かさ/{は}/だれ/の/ですか|이/우산/~은·는/누구/~의 것/~입니까|이 우산은 누구 것입니까?|우산;누구|これ,ここ,その|この 뒤에는 꼭 명사가 와요. だれの는 \'누구의 것\'이에요.',
+   'トイレ/は/*どこ/ですか。|トイレ/{は}/どこ/ですか|화장실/~은·는/어디/~입니까|화장실은 어디입니까?|화장실;어디|何,だれ,これ|여행할 때 가장 많이 쓰는 문장 중 하나예요.',
+   '駅/は/*あそこ/です。|えき/{は}/あそこ/です|역/~은·는/저기/~입니다|역은 저기입니다.|역;저기|あれ,あの,どこ|あそこ는 장소, あれ는 물건을 가리켜요.',
+   '*ここ/は/わたし/の/学校/です。|ここ/{は}/わたし/の/がっこう/です|여기/~은·는/나/~의/학교/~입니다|여기는 내 학교입니다.|여기;학교|これ,この,どこ|',
+   'あの/人/は/*だれ/ですか。|あの/ひと/{は}/だれ/ですか|저/사람/~은·는/누구/~입니까|저 사람은 누구입니까?|저 사람,저사람,저분;누구|何,どこ,あれ|あの人 = 저 사람. 더 정중하게는 あの方(かた)라고 해요.'
+  ]},
+ {id:'s-aru',name:'있어요 あります·います',sample:'あります',intro:'\'있다\'가 일본어에는 두 개예요. 사람·동물처럼 스스로 움직이는 것은 います, 물건·식물은 あります. 장소를 나타내는 に와 함께 써요.',
+  points:[
+   ['あります','(물건이) 있습니다','책·나무·건물처럼 스스로 움직이지 않는 것에 써요.'],
+   ['います','(사람·동물이) 있습니다','사람·동물처럼 살아 움직이는 것에 써요.'],
+   ['장소に 〜が あります','~에 ~이 있습니다','に는 장소(~에), が는 \'~이/가\'예요.'],
+   ['ありません・いません','없습니다','あります·います의 부정이에요.']],
+  rows:[
+   'つくえ/の/上/に/本/*が/あります。|つくえ/の/うえ/に/ほん/が/あります|책상/~의/위/~에/책/~이/있습니다|책상 위에 책이 있습니다.|책상;위;책;있|を,で,へ|무엇이 있는지 말할 때는 が를 써요.',
+   'へや/に/ねこ/が/*います。|へや/に/ねこ/が/います|방/~에/고양이/~이/있습니다|방에 고양이가 있습니다.|방;고양이;있|あります,です,ありません|고양이는 살아 움직이는 동물이라 います를 써요.',
+   '公園/に/木/が/*あります。|こうえん/に/き/が/あります|공원/~에/나무/~이/있습니다|공원에 나무가 있습니다.|공원;나무;있|います,です,いません|나무·꽃은 살아 있어도 움직이지 않아서 あります를 써요.',
+   '教室/*に/先生/が/います。|きょうしつ/に/せんせい/が/います|교실/~에/선생님/~이/있습니다|교실에 선생님이 있습니다.|교실;선생님;있|を,の,へ|',
+   'かばん/の/中/に/何/が/*ありますか。|かばん/の/なか/に/なに/が/ありますか|가방/~의/안/~에/무엇/~이/있습니까|가방 안에 무엇이 있습니까?|가방;안,속;무엇,뭐;있|いますか,ですか,ありません|何 뒤에 が가 오면 なに로 읽어요.',
+   'お金/が/*ありません。|おかね/が/ありません|돈/~이/없습니다|돈이 없습니다.|돈;없|あります,います,いません|돈은 물건이라 ありません이에요. いません은 사람·동물에만 써요.',
+   '駅/の/前/*に/バス/が/あります。|えき/の/まえ/に/バス/が/あります|역/~의/앞/~에/버스/~이/있습니다|역 앞에 버스가 있습니다.|역;앞;버스;있|を,で,が|버스는 움직이지만 탈것(물건)이라 あります를 써요.',
+   '兄弟/が/*いますか。|きょうだい/が/いますか|형제/~이/있습니까|형제가 있습니까?|형제;있|ありますか,ですか,いません|'
+  ]},
+ {id:'s-masu',name:'동사 ~ます와 조사',sample:'ます',intro:'동사를 정중하게 말하는 ~ます형과, 문장의 뼈대를 만드는 조사 を·に·へ·で·と를 배워요. 조사는 한국어 조사와 자리가 같아서 짝지어 외우면 쉬워요.',
+  points:[
+   ['〜ます','~합니다','동사를 정중하게 말하는 꼴. 늘 하는 일, 앞으로 할 일에 모두 써요.'],
+   ['〜ません','~하지 않습니다','ます를 ません으로 바꾸면 부정이 돼요.'],
+   ['を','~을/를','동작의 대상이에요. 소리는 [o]예요.'],
+   ['に・へ','~에 / ~로','가는 곳이나 시간을 나타내요. 조사 へ는 [e]로 읽어요.'],
+   ['で','~에서 / ~로','동작하는 장소, 또는 수단(전철로, 버스로)을 나타내요.'],
+   ['と','~와/과','함께하는 사람을 나타내요.']],
+  rows:[
+   '水/*を/飲みます。|みず/を/のみます|물/~을/마십니다|물을 마십니다.|물;마시|に,へ,で|を는 \'~을/를\'. 글자는 を지만 소리는 [o]예요.',
+   '学校/*へ/行きます。|がっこう/{へ}/いきます|학교/~에·로/갑니다|학교에 갑니다.|학교;가|を,で,が|방향을 나타내는 へ는 [e]로 읽어요. に를 써도 뜻이 같아요.',
+   '毎日/ごはん/を/*食べます。|まいにち/ごはん/を/たべます|매일/밥/~을/먹습니다|매일 밥을 먹습니다.|매일;밥;먹|飲みます,行きます,読みます|',
+   '電車/*で/学校/に/行きます。|でんしゃ/で/がっこう/に/いきます|전철/~로/학교/~에/갑니다|전철로 학교에 갑니다.|전철;학교;가|を,が,の|で는 수단(~로)도 나타내요. バスで(버스로), 車で(차로).',
+   '図書館/で/本/を/*読みます。|としょかん/で/ほん/を/よみます|도서관/~에서/책/~을/읽습니다|도서관에서 책을 읽습니다.|도서관;책;읽|食べます,飲みます,行きます|で는 동작하는 장소(~에서)예요.',
+   'わたし/は/コーヒー/を/*飲みません。|わたし/{は}/コーヒー/を/のみません|나/~은·는/커피/~을/마시지 않습니다|나는 커피를 마시지 않습니다.|커피;않,안|飲みます,食べます,行きません|ます → ません으로 바꾸면 부정이에요.',
+   'あした/友だち/*と/映画/を/見ます。|あした/ともだち/と/えいが/を/みます|내일/친구/~와/영화/~을/봅니다|내일 친구와 영화를 봅니다.|내일;친구;영화;보|を,で,が|ます형은 앞으로 할 일(내일)에도 써요.',
+   '毎朝/六時/*に/起きます。|まいあさ/ろくじ/に/おきます|매일 아침/6시/~에/일어납니다|매일 아침 6시에 일어납니다.|아침;6시,여섯 시,여섯시;일어나|で,を,へ|시각 뒤에는 に를 붙여요. 毎朝·毎日에는 に를 붙이지 않아요.'
+  ]},
+ {id:'s-adj',name:'형용사 い형·な형',sample:'おいしい',intro:'일본어 형용사는 두 가지예요. 大きい처럼 い로 끝나는 い형용사, きれい·しずか처럼 명사 앞에서 な가 붙는 な형용사. 부정과 꾸미는 꼴이 서로 달라요.',
+  points:[
+   ['い형용사 + です','~합니다','大きい·おいしい처럼 い로 끝나요. 그대로 です를 붙여요.'],
+   ['〜くないです','~하지 않습니다','끝의 い를 くない로 바꿔요. 大きい → 大きくないです. いい는 よくないです.'],
+   ['な형용사 + な + 명사','~한 (명사)','しずか·元気처럼 명사 앞에서 な가 붙어요. 문장 끝에서는 です만 붙여요.'],
+   ['〜が 好きです','~을 좋아합니다','好き 앞에는 を가 아니라 が를 써요.']],
+  rows:[
+   'この/りんご/は/*おいしい/です。|この/りんご/{は}/おいしい/です|이/사과/~은·는/맛있다/~습니다|이 사과는 맛있습니다.|사과;맛있|大きい,小さい,高い|',
+   '山田さん/の/家/は/*大きい/です。|やまださん/の/いえ/{は}/おおきい/です|야마다 씨/~의/집/~은·는/크다/~습니다|야마다 씨의 집은 큽니다.|야마다;집;크,커|小さい,大きくない,おいしい|',
+   '今日/は/*いい/天気/です。|きょう/{は}/いい/てんき/です|오늘/~은·는/좋다/날씨/~입니다|오늘은 좋은 날씨입니다.|오늘;좋;날씨|いいな,いく,よく|い형용사는 명사 앞에 그대로 붙어요. いい天気 = 좋은 날씨.',
+   'ここ/は/*しずかな/公園/です。|ここ/{は}/しずかな/こうえん/です|여기/~은·는/조용한/공원/~입니다|여기는 조용한 공원입니다.|여기;조용;공원|しずか,しずかい,しずかの|な형용사는 명사 앞에서 な를 붙여요.',
+   'わたし/は/ねこ/*が/好き/です。|わたし/{は}/ねこ/が/すき/です|나/~은·는/고양이/~을/좋아하다/~습니다|나는 고양이를 좋아합니다.|고양이;좋아|を,に,で|好き 앞에는 を가 아니라 が를 써요. 한국어와 달라서 자주 틀려요.',
+   'この/かばん/は/*高くない/です。|この/かばん/{は}/たかくない/です|이/가방/~은·는/비싸지 않다/~습니다|이 가방은 비싸지 않습니다.|가방;비싸;않,안|高い,高いない,高くて|い를 くない로 바꾸면 부정이 돼요. 高い → 高くない.',
+   '日本語/は/*おもしろい/です。|にほんご/{は}/おもしろい/です|일본어/~은·는/재미있다/~습니다|일본어는 재미있습니다.|일본어;재미,재밌|おもしろいな,おもしろく,おもしろの|',
+   'おばあさん/は/とても/*元気/です。|おばあさん/{は}/とても/げんき/です|할머니/~은·는/아주/건강하다/~습니다|할머니는 아주 건강합니다.|할머니;건강,잘 지내,활기|元気な,元気い,元気の|元気는 な형용사라 문장 끝에서는 です만 붙여요.'
+  ]},
+ {id:'s-past',name:'과거와 희망 ~ました·~たい',sample:'ました',intro:'지난 일을 말하는 과거형과, 하고 싶은 일을 말하는 ~たい를 배워요. 동사·명사·형용사마다 과거형이 조금씩 달라요.',
+  points:[
+   ['〜ました','~했습니다','ます를 ました로 바꾸면 과거예요. 行きます → 行きました.'],
+   ['〜ませんでした','~하지 않았습니다','과거의 부정이에요.'],
+   ['명사·な형용사 + でした','~였습니다','です의 과거는 でした예요.'],
+   ['〜かったです','~했습니다 (い형용사)','끝의 い를 かった로 바꿔요. 楽しい → 楽しかったです. 楽しいでした는 틀린 말이에요.'],
+   ['〜たいです','~하고 싶습니다','ます를 떼고 たい를 붙여요. 行きます → 行きたいです.']],
+  rows:[
+   '昨日/すし/を/*食べました。|きのう/すし/を/たべました|어제/초밥/~을/먹었습니다|어제 초밥을 먹었습니다.|어제;초밥,스시;먹었|食べます,食べたい,食べません|',
+   '昨日/は/日曜日/*でした。|きのう/{は}/にちようび/でした|어제/~은·는/일요일/~였습니다|어제는 일요일이었습니다.|어제;일요일;였,었|です,ではありません,かったです|',
+   '週末/は/どこ/へ/*行きましたか。|しゅうまつ/{は}/どこ/{へ}/いきましたか|주말/~은·는/어디/~에/갔습니까|주말에는 어디에 갔습니까?|주말;어디;갔|行きますか,行きたいですか,行きませんか|',
+   '旅行/は/とても/*楽しかった/です。|りょこう/{は}/とても/たのしかった/です|여행/~은·는/아주/즐거웠다/~습니다|여행은 아주 즐거웠습니다.|여행;즐거웠,재미있었,재밌었|楽しい,楽しくない,楽しいでした|い형용사의 과거는 〜かったです. 楽しいでした는 틀린 말이에요.',
+   'わたし/は/日本/へ/*行きたい/です。|わたし/{は}/にほん/{へ}/いきたい/です|나/~은·는/일본/~에/가고 싶다/~습니다|나는 일본에 가고 싶습니다.|일본;가고 싶,가고싶|行きました,行きます,行かない|',
+   'テレビ/を/*見ませんでした。|テレビ/を/みませんでした|텔레비전/~을/보지 않았습니다|텔레비전을 보지 않았습니다.|텔레비전,티비,tv;않았,안 봤,안봤|見ました,見ません,見たいです|',
+   '昨日/は/ひま/*でした。|きのう/{は}/ひま/でした|어제/~은·는/한가하다/~였습니다|어제는 한가했습니다.|어제;한가|です,かったです,ました|ひま(한가함)는 な형용사라 과거는 でした예요.',
+   '週末/に/何/を/*したいですか。|しゅうまつ/に/なに/を/したいですか|주말/~에/무엇/~을/하고 싶습니까|주말에 무엇을 하고 싶습니까?|주말;무엇,뭐;하고 싶,하고싶|しましたか,しますか,しませんか|します(하다) → したい(하고 싶다).'
+  ]}
+];
+const PRACTICE_RAW=[
+ {id:'p-1',name:'초급 · 자기소개',sample:'はじめまして',intro:'처음 만난 사람에게 나를 소개하는 문장이에요. 4단계 문법이 그대로 들어 있어요. 소리 내어 읽고, 한국어로 직접 해석해 보세요.',rows:[
+   'はじめまして、/キム/*です。|はじめまして/キム/です|처음 뵙겠습니다/김/~입니다|처음 뵙겠습니다, 김입니다.|처음;김|ですか,でした,ではありません|はじめまして는 처음 만났을 때만 쓰는 인사예요.',
+   'わたし/は/韓国/*から/来ました。|わたし/{は}/かんこく/から/きました|나/~은·는/한국/~에서/왔습니다|나는 한국에서 왔습니다.|한국;왔|まで,を,と|から는 출발점(~에서·~부터)이에요. 来ます(옵니다) → 来ました(왔습니다).',
+   '大学/で/日本語/を/*勉強しています。|だいがく/で/にほんご/を/べんきょうしています|대학/~에서/일본어/~을/공부하고 있습니다|대학에서 일본어를 공부하고 있습니다.|대학;일본어;공부|勉強でした,勉強がいます,勉強です|〜ています는 \'~하고 있습니다\'. 지금 계속하는 일을 말해요.',
+   'しゅみ/は/音楽/を/聞く/*こと/です。|しゅみ/{は}/おんがく/を/きく/こと/です|취미/~은·는/음악/~을/듣다/~것/~입니다|취미는 음악을 듣는 것입니다.|취미;음악;듣|もの,ところ,とき|こと는 \'~하는 것\'. 동사 뒤에 붙여 명사처럼 만들어요.',
+   '家族/*は/四人/です。|かぞく/{は}/よにん/です|가족/~은·는/네 명/~입니다|가족은 네 명입니다.|가족;네 명,4명,넷,네명,4인|を,で,へ|사람 수는 一人(ひとり), 二人(ふたり), 三人(さんにん), 四人(よにん)으로 세요.',
+   '日本/の/アニメ/*が/大好き/です。|にほん/の/アニメ/が/だいすき/です|일본/~의/애니메이션/~을/아주 좋아하다/~습니다|일본 애니메이션을 아주 좋아합니다.|애니,만화;좋아|を,に,で|大好き = 아주 좋아함. 好き처럼 앞에 が를 써요.',
+   'どうぞ/よろしく/*おねがいします。|どうぞ/よろしく/おねがいします|부디/잘/부탁합니다|잘 부탁드립니다.|부탁|ありがとう,すみません,こんにちは|자기소개 마지막에 꼭 붙이는 인사예요.'
+  ]},
+ {id:'p-2',name:'중급 · 쇼핑과 길 찾기',sample:'いくら',intro:'가게와 길에서 바로 쓰는 문장이에요. 〜てください(~해 주세요), から(~니까) 같은 새 표현은 해설을 꼭 읽어 보세요.',rows:[
+   'すみません、/この/シャツ/は/*いくら/ですか。|すみません/この/シャツ/{は}/いくら/ですか|저기요/이/셔츠/~은·는/얼마/~입니까|저기요, 이 셔츠는 얼마입니까?|셔츠;얼마|どこ,だれ,いつ|すみません은 사과할 때 말고도 가게에서 사람을 부를 때(저기요) 써요.',
+   'もう/少し/*安い/の/は/ありますか。|もう/すこし/やすい/の/{は}/ありますか|좀 더/조금/싸다/~것/~은·는/있습니까|조금 더 싼 것은 있습니까?|싼,저렴;있|高い,大きい,新しい|형용사 뒤의 の는 \'~한 것\'이에요. 安いの = 싼 것.',
+   'これ/を/*ください。|これ/を/ください|이것/~을/주세요|이것을 주세요.|이것,이거;주세요,줘,주십시오|あります,います,です|가게·식당에서 가장 많이 쓰는 말이에요.',
+   'メニュー/を/*見せて/ください。|メニュー/を/みせて/ください|메뉴/~을/보여/주세요|메뉴를 보여 주세요.|메뉴;보여|見て,見ます,見る|見せる = 보여 주다. 見る(보다)와 헷갈리지 않게 주의해요.',
+   '雨/が/降っている/*から、/かさ/を/持って/行きます。|あめ/が/ふっている/から/かさ/を/もって/いきます|비/~이/내리고 있다/~니까/우산/~을/가지고/갑니다|비가 오고 있으니까 우산을 가지고 갑니다.|비;우산;가지고,챙겨,들고,가져|けど,まで,より|문장 뒤의 から는 이유(~니까)를 나타내요.',
+   '駅/まで/*どうやって/行きますか。|えき/まで/どうやって/いきますか|역/~까지/어떻게/갑니까|역까지 어떻게 갑니까?|역;어떻게|どこ,だれ,なに|まで는 \'~까지\'. どうやって는 방법을 물어요.',
+   'まっすぐ/行って、/二つ目/の/かど/を/右/*に/まがって/ください。|まっすぐ/いって/ふたつめ/の/かど/を/みぎ/に/まがって/ください|똑바로/가서/두 번째/~의/모퉁이/~을/오른쪽/~으로/돌아/주세요|똑바로 가서 두 번째 모퉁이를 오른쪽으로 돌아 주세요.|똑바로,쭉;두 번째,두번째;오른쪽;돌|を,で,が|〜てください는 \'~해 주세요\'. 길 안내에서 자주 들어요.'
+  ]},
+ {id:'p-3',name:'상급 · 여행 일기',sample:'旅行',intro:'여행을 다녀와서 쓴 일기 문장이에요. 문장이 길어졌지만 조각으로 나눠 보면 모두 배운 문법이에요. 조각 뜻을 보며 천천히 해석해 보세요.',rows:[
+   '去年/の/夏、/家族/*と/いっしょに/京都/へ/行きました。|きょねん/の/なつ/かぞく/と/いっしょに/きょうと/{へ}/いきました|작년/~의/여름/가족/~와/함께/교토/~에/갔습니다|작년 여름에 가족과 함께 교토에 갔습니다.|작년;여름;가족;교토;갔|を,が,へ|〜といっしょに = ~와 함께.',
+   '古い/お寺/が/たくさん/あって、/とても/きれい/*でした。|ふるい/おてら/が/たくさん/あって/とても/きれい/でした|오래되다/절/~이/많이/있어서/아주/예쁘다/~였습니다|오래된 절이 많이 있어서 아주 예뻤습니다.|오래된,옛;절;예뻤,아름다웠,예쁘|です,かったです,ました|きれい는 い로 끝나지만 な형용사예요. 과거는 きれいでした.',
+   '夜/は/旅館/*で/おいしい/料理/を/食べました。|よる/{は}/りょかん/で/おいしい/りょうり/を/たべました|밤/~은·는/료칸(일본 여관)/~에서/맛있다/요리/~을/먹었습니다|밤에는 료칸에서 맛있는 요리를 먹었습니다.|밤,저녁;료칸,여관;요리;먹었|を,に,が|旅館(りょかん)은 일본식 전통 여관이에요.',
+   '日本語/で/話す/の/は/まだ/むずかしい/です/*が、/もっと/上手に/なりたい/です。|にほんご/で/はなす/の/{は}/まだ/むずかしい/です/が/もっと/じょうずに/なりたい/です|일본어/~로/말하다/~것/~은·는/아직/어렵다/~습니다/~지만/더/잘하게/되고 싶다/~습니다|일본어로 말하는 것은 아직 어렵지만, 더 잘하고 싶습니다.|일본어;어렵;잘하고 싶,잘하고싶,잘 하고 싶,능숙해지고 싶,늘고 싶|から,と,を|문장 끝의 が는 \'~지만\'. 上手になりたい = 잘하게 되고 싶다.',
+   '次/は/北海道/で/雪/を/見て/*みたい/です。|つぎ/{は}/ほっかいどう/で/ゆき/を/みて/みたい/です|다음/~은·는/홋카이도/~에서/눈/~을/보다/~해 보고 싶다/~습니다|다음에는 홋카이도에서 눈을 보고 싶습니다.|다음;홋카이도;눈;보고 싶,보고싶,봐 보고|みる,みた,みて|〜てみたい = ~해 보고 싶다.',
+   'この/旅行/の/おかげで、/日本/が/もっと/好きに/*なりました。|この/りょこう/の/おかげで/にほん/が/もっと/すきに/なりました|이/여행/~의/덕분에/일본/~이/더/좋아하게/되었습니다|이 여행 덕분에 일본이 더 좋아졌습니다.|여행;덕분;일본;좋아|しました,ありました,いました|〜になりました = ~하게 되었습니다.'
+  ]}
+];
+function parseSent(line,setId,idx){
+  const f=line.split('|'),ss=f[0].split('/'),rr=f[1].split('/'),gg=f[2].split('/');
+  let blank=-1;
+  const toks=ss.map((x,i)=>{
+    if(x[0]==='*'){x=x.slice(1);blank=i;}
+    const m=x.match(/^(.*?)([、。？！]*)$/);
+    return {s:m[1],p:m[2],r:rr[i]||'',g:gg[i]||''};
+  });
+  const plain=toks.map(t=>t.s).join('');
+  return {id:'s:'+setId+':'+idx,kind:'sent',set:setId,toks,blank,
+    jp:toks.map(t=>t.s+t.p).join(''),plain,
+    read:toks.map(t=>t.r.replace(/[{}]/g,'')).join(''),
+    r:toks.map(t=>kanaToRomaji(t.r)).join(' '),
+    romLit:toks.map(t=>kanaToRomaji(t.r.replace(/[{}]/g,''))).join(''),
+    base:toks.map(t=>t.s+t.p).join(''),k:plain,ko:f[3],h:[f[3]],
+    keys:f[4].split(';').map(g=>g.split(',').map(k=>k.replace(/\s/g,'').toLowerCase())),
+    dist:(f[5]||'').split(',').filter(Boolean),note:f[6]||''};
+}
+const mkSents=(raw,stg)=>raw.map(s=>{
+  const items=s.rows.map((l,i)=>parseSent(l,s.id,i));
+  items.forEach(i=>ALL.set(i.id,i));
+  return {id:s.id,stage:stg,kind:'sent',name:s.name,meta:items.length+'문장',sample:s.sample,intro:s.intro,points:s.points||null,items};
+});
+const SSETS=mkSents(GRAMMAR_RAW,4);
+const LSETS=mkSents(PRACTICE_RAW,5);
+const SENT_ALL=SSETS.concat(LSETS).reduce((a,s)=>a.concat(s.items),[]);
+
+const UNITS=SETS.concat(WSETS,KSETS,SSETS,LSETS);
+const unitOf=id=>UNITS.find(u=>u.id===id);
+const PASS=0.8;
+
+/* ---------- 저장 ---------- */
+const KEY='kana-quiz-stage1-v1';
+let store={t:0,passed:{},bestPct:{},wrong:{},open2:false,open3:false,open4:false,open5:false,prefs:{mode:'speak',wmode:'speak',kmode:'kmeaning',smode:'smeaning',furi:true,count:10,stage:1,lastFinal:null}};
+try{
+  const s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s&&typeof s==='object'){
+    store.passed=s.passed||{};store.bestPct=s.bestPct||{};store.wrong=s.wrong||{};store.open2=!!s.open2;store.open3=!!s.open3;store.open4=!!s.open4;store.open5=!!s.open5;store.t=Number(s.t)||0;
+    store.prefs=Object.assign(store.prefs,s.prefs||{});
+  }
+}catch(e){}
+let cloudRef=null,saveState='checking',pushTimer=null,pushing=false,dirty=false;
+function snapJson(){return JSON.stringify({passed:store.passed,bestPct:store.bestPct,wrong:store.wrong,open2:store.open2,open3:store.open3,open4:store.open4,open5:store.open5,prefs:store.prefs,t:store.t});}
+function writeLocal(){try{localStorage.setItem(KEY,snapJson());}catch(e){}}
+function save(){store.t=Date.now();writeLocal();schedulePush();}
+function setSaveState(v){if(saveState!==v){saveState=v;if(typeof view!=='undefined'&&(view==='home'))render();}}
+function schedulePush(){
+  if(!cloudRef)return;
+  dirty=true;clearTimeout(pushTimer);pushTimer=setTimeout(flushPush,500);
+}
+async function flushPush(){
+  if(!cloudRef||!dirty)return;
+  if(pushing){pushTimer=setTimeout(flushPush,300);return;}
+  pushing=true;dirty=false;
+  try{await cloudRef.set({json:snapJson(),t:store.t});setSaveState('cloud');}
+  catch(e){dirty=true;setSaveState('error');}
+  pushing=false;
+}
+function sig(o){return JSON.stringify([o.passed||{},o.bestPct||{},o.wrong||{},!!o.open2,!!o.open3,!!o.open4,!!o.open5]);}
+function mergeRemote(d){
+  let r=null;try{r=JSON.parse(d.json);}catch(e){return null;}
+  if(!r||typeof r!=='object')return null;
+  const rt=Number(r.t)||0,lt=Number(store.t)||0,newer=rt>=lt?r:store;
+  const best={};
+  [r.bestPct||{},store.bestPct].forEach(o=>Object.keys(o).forEach(k=>{best[k]=Math.max(best[k]||0,Number(o[k])||0);}));
+  store.passed=Object.assign({},r.passed||{},store.passed);
+  store.bestPct=best;
+  store.wrong=Object.assign({},newer.wrong||{});
+  store.open2=!!(r.open2||store.open2);
+  store.open3=!!(r.open3||store.open3);
+  store.open4=!!(r.open4||store.open4);
+  store.open5=!!(r.open5||store.open5);
+  store.prefs=Object.assign({},store.prefs,newer.prefs||{});
+  store.t=Math.max(rt,lt);
+  return r;
+}
+function saveText(){
+  return saveState==='cloud'?'진도는 계정에 자동 저장돼요.'
+    :saveState==='local'?'진도는 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라지니 맨 아래에서 백업해 두세요.'
+    :saveState==='error'?'계정에 저장하지 못했어요. 다음 문제를 풀 때 다시 시도해요.'
+    :'저장 상태를 확인하는 중…';
+}
+
+/* ---------- 소리: 듣기(TTS) / 말하기(dictation) ---------- */
+let audioHint=false;
+function setAudioHint(v){
+  if(audioHint===v)return;
+  audioHint=v;
+  if(typeof view!=='undefined'&&view==='quiz'&&Q&&Q.res)render();
+}
+try{speechSynthesis.getVoices();}catch(e){}
+function speak(text){
+  let ss=null;
+  try{ss=window.speechSynthesis||speechSynthesis;}catch(e){return;}
+  if(!ss||typeof ss.speak!=='function')return;
+  const go=retry=>{
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='ja-JP';u.rate=.85;
+      const v=ss.getVoices().find(v=>/^ja/i.test(v.lang));
+      if(v)u.voice=v;
+      let started=false;
+      u.onstart=()=>{started=true;setAudioHint(false);};
+      ss.speak(u);
+      setTimeout(()=>{
+        if(started)return;
+        if(!retry){try{ss.cancel();ss.resume();}catch(e){}go(true);}
+        else setAudioHint(true);
+      },700);
+    }catch(e){}
+  };
+  try{
+    ss.resume();
+    const busy=ss.speaking||ss.pending;
+    if(busy)ss.cancel();
+    setTimeout(()=>go(false),busy?90:0);
+  }catch(e){go(false);}
+}
+function makeDictation(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return null;
+  let rec=null,active=false;
+  const L={p:[],f:[],s:[]};
+  return {
+    onPartial(f){L.p.push(f);},onFinal(f){L.f.push(f);},onState(f){L.s.push(f);},
+    active(){return active;},
+    start(opts){
+      return new Promise((resolve,reject)=>{
+        try{
+          rec=new SR();
+          rec.lang=(opts&&opts.language==='ja')?'ja-JP':'ja-JP';
+          rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+          let started=false;
+          rec.onstart=()=>{active=true;started=true;resolve();};
+          rec.onresult=e=>{
+            let interim='',fin='';
+            for(let i=e.resultIndex;i<e.results.length;i++){
+              const r=e.results[i];
+              if(r.isFinal)fin+=r[0].transcript;else interim+=r[0].transcript;
+            }
+            if(interim)L.p.forEach(f=>f({text:interim}));
+            if(fin){L.p.forEach(f=>f({text:''}));L.f.forEach(f=>f({text:fin}));}
+          };
+          rec.onerror=e=>{
+            if(started)return;
+            const c=(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted'
+                   :(e.error==='language-not-supported')?'unavailable':'upstream_error';
+            reject({code:c});
+          };
+          rec.onend=()=>{
+            const was=active;active=false;
+            if(!started)reject({code:'upstream_error'});
+            else if(was)L.s.forEach(f=>f({state:'idle',reason:'stopped'}));
+          };
+          rec.start();
+        }catch(err){reject({code:'upstream_error'});}
+      });
+    },
+    stop(){
+      return new Promise(res=>{
+        if(!rec||!active){res();return;}
+        const prev=rec.onend;
+        rec.onend=()=>{try{prev&&prev();}catch(e){}res();};
+        try{rec.stop();}catch(e){res();}
+      });
+    }
+  };
+}
+let dict=null,dictChecked=false;
+(async function(){
+  await Promise.resolve();
+  const host=(()=>{try{return window.claude&&typeof window.claude.use==='function'?window.claude:null;}catch(e){return null;}})();
+  if(host){
+    let d=null;
+    try{d=await host.use('dictation');}catch(e){d=null;}
+    if(d){
+      let st='idle';
+      dict={onPartial:f=>d.onPartial(f),onFinal:f=>d.onFinal(f),
+        onState:f=>d.onState(e=>{st=e.state;f(e);}),
+        active(){try{return d.active();}catch(e){return st!=='idle';}},
+        start:o=>d.start(o),stop:()=>d.stop()};
+    }
+  }else{
+    try{dict=makeDictation();}catch(e){dict=null;}
+  }
+  dictChecked=true;
+  if(dict){
+    dict.onPartial(e=>{if(Q&&Q.collect){Q.partial=e.text||'';liveHeard();if(Q.phase==='listening')checkEarly();}});
+    dict.onFinal(e=>{if(Q&&Q.collect){Q.heard=(Q.heard+' '+(e.text||'')).trim();Q.partial='';liveHeard();if(Q.phase==='listening'){if(Q.kind==='sent')checkEarly();else finishListening();}}});
+    dict.onState(e=>{if(e.state==='idle'&&Q&&Q.phase==='listening')finishListening();});
+  }
+  if(view==='home'||view==='setup'||(view==='quiz'&&Q&&!Q.res))render();
+})();
+
+/* ---------- 채점 ---------- */
+function norm(s){
+  return toHira(String(s||'').normalize('NFKC').toLowerCase()).replace(/[\s。、，．,.!?！？「」ー〜~・…'"\-]/g,'');
+}
+/* 1단계: 글자 */
+function judgeText(it,raw){
+  const t=String(raw||'').normalize('NFKC').toLowerCase().replace(/\s/g,'');
+  if(!t)return false;
+  const rom=[it.r,...(ALT_ROMAJI[it.base]||[])];
+  if(rom.includes(t))return true;
+  if(it.h.includes(t))return true;
+  const kana=toHira(t);
+  if(kana===it.base||(ALIAS[it.base]||[]).includes(kana))return true;
+  return HANGUL.test(t)&&hangulKanaMatch(it,t);
+}
+function judgeSpeechJa(it,raw){
+  const t=norm(raw);
+  if(!t||t.length>4)return false;
+  const accepted=[it.base,...(ALIAS[it.base]||[])];
+  if(accepted.some(a=>t.includes(a)))return true;
+  if(Array.from(HOMO[it.base]||'').some(ch=>t.includes(ch)))return true;
+  return judgeText(it,raw);
+}
+/* 한국어로 인식된 결과: 한글 → 소리 키로 바꿔 일본어 소리와 비교 */
+const HANGUL=/[가-힣]/;
+const H_CHO=['k','k','n','t','t','r','m','p','p','s','s','','c','c','c','k','t','p','h'];
+const H_JUNG=['a','e','ya','e','o','e','yo','e','o','wa','e','e','yo','u','o','e','i','yu','u','i','i'];
+const H_JONG=['','Q','Q','Q','n','n','n','Q','r','Q','n','Q','Q','Q','Q','Q','n','Q','Q','Q','Q','n','Q','Q','Q','Q','Q','Q'];
+function pkey(s){
+  let t=String(s||'').replace(/[^a-zA-Z]/g,'').toLowerCase();
+  t=t.replace(/sh/g,'s').replace(/ch/g,'c').replace(/ts/g,'c').replace(/[jz]/g,'c')
+     .replace(/g/g,'k').replace(/d/g,'t').replace(/b/g,'p').replace(/f/g,'h')
+     .replace(/ou|oo/g,'o').replace(/uu/g,'u').replace(/aa/g,'a').replace(/ii/g,'i').replace(/ee/g,'e').replace(/ei/g,'e')
+     .replace(/Q|r(?![aeiouy])/g,'');
+  return t.replace(/([^aeiouyw])\1/g,'$1');
+}
+function hkey(s){
+  let k='';
+  for(const ch of String(s||'')){
+    const c=ch.charCodeAt(0)-0xAC00;
+    if(c<0||c>11171)continue;
+    k+=H_CHO[Math.floor(c/588)]+H_JUNG[Math.floor((c%588)/28)]+H_JONG[c%28];
+  }
+  return pkey(k);
+}
+function keyMatch(a,b){
+  if(!a||!b)return false;
+  if(a===b)return true;
+  const L=Math.max(a.length,b.length),tol=L>=9?2:L>=5?1:0;
+  return lev(a,b)<=tol;
+}
+function hangulKanaMatch(it,raw){
+  const hk=hkey(raw);
+  if(!hk)return false;
+  const targets=[it.r,...(ALT_ROMAJI[it.base]||[])].map(pkey);
+  if(targets.includes(hk))return true;
+  if(it.h.some(h=>hkey(h)===hk))return true;
+  return targets.some(t=>t&&hk===t+t);
+}
+function hangulWordMatch(it,raw){
+  const hk=hkey(raw),g=pkey(it.r);
+  if(!hk||!g)return false;
+  if(keyMatch(hk,g))return true;
+  return g.length>=3&&hk.includes(g)&&hk.length<=g.length+2;
+}
+function judgeSpeech(it,raw){return judgeSpeechJa(it,raw)||(HANGUL.test(raw)&&hangulKanaMatch(it,raw));}
+/* 2단계: 단어 (장음 표기 차이를 흡수) */
+function wnorm(s){
+  return norm(s).replace(/([おこそとのほもよろをごぞどぼぽょ])う/g,'$1').replace(/([えけせてねへめれげぜでべぺ])い/g,'$1');
+}
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[n];
+}
+const rn=s=>String(s||'').toLowerCase().replace(/[\s'\-]/g,'').replace(/ou|oo/g,'o').replace(/uu/g,'u').replace(/aa/g,'a').replace(/ii/g,'i').replace(/ee/g,'e');
+function judgeWordSpeech(it,raw){return judgeWordSpeechJa(it,raw)||(HANGUL.test(raw)&&hangulWordMatch(it,raw));}
+function judgeWordText(it,raw){
+  const s=String(raw||'').trim();
+  if(!s)return false;
+  if(rn(s)===rn(it.r))return true;
+  const t=wnorm(s);
+  if([it.w,...it.alt].map(wnorm).some(g=>g&&g===t))return true;
+  return HANGUL.test(s)&&hangulWordMatch(it,s);
+}
+function judgeWordSpeechJa(it,raw){
+  const t=wnorm(raw);
+  if(!t)return false;
+  const targets=[it.w,...it.alt].map(wnorm).filter(Boolean);
+  for(const g of targets){
+    if(t===g)return true;
+    if(g.length>=2&&t.includes(g)&&t.length<=g.length+2)return true;
+    if(g.length>=3&&t.startsWith(g)&&t.length<=g.length+5)return true;
+    if(g.length>=4&&lev(t,g)<=1)return true;
+  }
+  return judgeWordText(it,raw);
+}
+
+/* 4·5단계: 문장 */
+const KDIG={'一':'1','二':'2','三':'3','四':'4','五':'5','六':'6','七':'7','八':'8','九':'9','十':'10'};
+const numify=s=>String(s).replace(/[一二三四五六七八九十]/g,c=>KDIG[c]);
+const KALT={'わたし':['私'],'あした':['明日'],'きょうだい':['兄弟'],'つくえ':['机'],'へや':['部屋'],'かさ':['傘'],'ねこ':['猫'],'しずかな':['静かな'],'ひま':['暇'],'すし':['寿司','鮨'],'まっすぐ':['真っ直ぐ'],'かど':['角'],'まがって':['曲がって'],'しゅみ':['趣味'],'おねがいします':['お願いします'],'よろしく':['宜しく'],'だれ':['誰'],'みせて':['見せて'],'すこし':['少し'],'なに':['何'],'なん':['何'],'ごはん':['ご飯','御飯'],'おばあさん':['お婆さん'],'いっしょに':['一緒に'],'たくさん':['沢山'],'おかげで':['お陰で'],'むずかしい':['難しい'],'おもしろい':['面白い'],'おいしい':['美味しい'],'りんご':['林檎'],'かばん':['鞄'],'ください':['下さい'],'こと':['事']};
+WORDS.forEach(w=>{KALT[w.w]=(KALT[w.w]||[]).concat(w.alt);});
+const isLatin=s=>/[a-z]/i.test(s)&&!/[ぁ-ゖァ-ヶ一-龯]/.test(s);
+function judgeSent(it,raw,strict){
+  const src=String(raw||'').trim();
+  if(!src)return false;
+  if(HANGUL.test(src)){
+    const hk=hkey(src),g=pkey(it.r);
+    return !!hk&&lev(hk,g)<=Math.ceil(g.length*.3);
+  }
+  if(isLatin(src)){
+    const a=rn(src);
+    return [it.r,it.romLit].some(c=>{c=rn(c);return lev(a,c)<=Math.max(1,Math.floor(c.length*(strict?.08:.15)));});
+  }
+  const t=numify(norm(src));
+  if(!t)return false;
+  const tol=strict?.1:.15;
+  if([it.plain,it.read].some(g=>{g=numify(norm(g));return lev(t,g)<=Math.max(1,Math.floor(g.length*tol));}))return true;
+  /* 조각 맞추기: 한자·가나 표기가 섞여 들려도 조각마다 확인해요. 두 글자 이상인 내용 조각은 더 엄격하게 봐요. */
+  let hit=0,ch=0,cn=0;
+  it.toks.forEach(tk=>{
+    const r=tk.r.replace(/[{}]/g,''),c=[tk.s,r,...(KALT[r]||[])];
+    if(tk.r==='{は}')c.push('わ');
+    if(tk.r==='{へ}')c.push('え');
+    const ok=c.some(x=>{x=numify(norm(x));return x&&t.includes(x);});
+    if(ok)hit++;
+    if(r.length>=2){cn++;if(ok)ch++;}
+  });
+  return hit/it.toks.length>=(strict?.85:.75)&&(!cn||ch/cn>=(strict?.9:.8))&&t.length>=numify(norm(it.plain)).length*.6;
+}
+/* 한글을 자모로 풀어서 비교해요: '마시'가 '마십니다'에, '가'가 '갑니다'에 들어 있다고 보도록 */
+function jamo(s){
+  let o='';
+  for(const ch of String(s)){
+    const c=ch.charCodeAt(0)-0xAC00;
+    if(c<0||c>11171){o+=ch;continue;}
+    o+=String.fromCharCode(0x1100+Math.floor(c/588),0x1161+Math.floor((c%588)/28))+(c%28?String.fromCharCode(0x11A7+c%28):'');
+  }
+  return o;
+}
+function judgeTrans(it,raw){
+  const t=jamo(String(raw||'').toLowerCase().replace(/[\s.,!?·~'"“”‘’()]/g,''));
+  if(t.length<2)return false;
+  return it.keys.every(g=>g.some(k=>k&&t.includes(jamo(k))));
+}
+/* 후리가나: 앞뒤의 같은 가나는 빼고 한자 부분 위에만 읽기를 달아요 */
+function rubyTok(t,furi){
+  const s=t.s,r=t.r.replace(/[{}]/g,'');
+  if(!furi||!/[一-龯々]/.test(s)||!r)return esc(s);
+  let a=0,b=0;
+  while(a<s.length&&a<r.length&&s[a]===r[a]&&!/[一-龯々]/.test(s[a]))a++;
+  while(b<s.length-a&&b<r.length-a&&s[s.length-1-b]===r[r.length-1-b]&&!/[一-龯々]/.test(s[s.length-1-b]))b++;
+  return esc(s.slice(0,a))+'<ruby>'+esc(s.slice(a,s.length-b))+'<rt>'+esc(r.slice(a,r.length-b))+'</rt></ruby>'+esc(s.slice(s.length-b));
+}
+function sentHTML(it,o){
+  o=o||{};
+  return it.toks.map((t,i)=>(o.blank&&i===it.blank?'<span class="blank" aria-label="빈칸">&#8203;</span>':rubyTok(t,o.furi))+t.p).join('');
+}
+
+/* ---------- 상태 ---------- */
+let view='home',stage=[1,2,3,4,5].includes(Number(store.prefs.stage))?Number(store.prefs.stage):1,kid=null,padGhost=true,studyId=null,setupId=null,Q=null,playingKey=null,hideMeaning=false,revealed=[];
+const $app=document.getElementById('app');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const passedIn=list=>list.filter(s=>store.passed[s.id]).length;
+const wrongCount=kind=>Object.keys(store.wrong).filter(id=>{const it=ALL.get(id);return it&&it.kind===kind;}).length;
+const stage1Done=()=>passedIn(SETS)===SETS.length;
+const stage2Done=()=>passedIn(WSETS)===WSETS.length;
+const stage2Open=()=>stage1Done()||store.open2;
+const stage3Done=()=>passedIn(KSETS)===KSETS.length;
+const stage3Open=()=>stage2Done()||store.open3;
+const stage4Done=()=>passedIn(SSETS)===SSETS.length;
+const stage4Open=()=>stage3Done()||store.open4;
+const stage5Done=()=>passedIn(LSETS)===LSETS.length&&!!store.passed.final;
+const stage5Open=()=>stage4Done()||store.open5;
+let sopen=[];
+const isReview=id=>id==='review'||id==='review2'||id==='review3'||id==='review4';
+const reviewKind=id=>({review:'kana',review2:'word',review3:'kanji',review4:'sent'})[id];
+const kindOfId=id=>id==='final'?'final':isReview(id)?reviewKind(id):unitOf(id).kind;
+const stageOfId=id=>id==='final'?5:id==='review4'?(stage>=4?stage:4):isReview(id)?({review:1,review2:2,review3:3})[id]:unitOf(id).stage;
+const UNIT_NAME={kana:'글자',word:'단어',kanji:'한자',sent:'문장'};
+const REVIEW_ID={kana:'review',word:'review2',kanji:'review3',sent:'review4'};
+const FINAL_AREAS=[
+  {kind:'kana',name:'문자',stage:1,tip:'히라가나·가타카나 표를 다시 보고, 읽는 법 고르기 퀴즈로 복습해요.'},
+  {kind:'word',name:'단어',stage:2,tip:'주제별 단어를 뜻 가리기로 외운 뒤 짝 맞추기로 복습해요.'},
+  {kind:'kanji',name:'한자',stage:3,tip:'한자 카드의 외우기 이야기와 단어 읽기를 다시 확인해요.'},
+  {kind:'sent',name:'문장',stage:4,tip:'문법 설명을 다시 읽고, 빈칸 채우기와 직접 해석하기로 연습해요.'}];
+const curItem=()=>(Q.kind==='kanji'&&Q.cur)?Q.cur:Q.list[Q.i];
+
+const ICON_MIC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const ICON_SPK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+
+function micBadge(){
+  if(!dictChecked)return '<span class="mic-status"><b></b>마이크 확인 중…</span>';
+  return dict?'<span class="mic-status yes"><b></b>마이크 사용 가능</span>'
+             :'<span class="mic-status no"><b></b>이 브라우저에서는 마이크를 쓸 수 없어요. Chrome이나 Safari에서 열어 보세요. 직접 입력으로도 풀 수 있어요.</span>';
+}
+
+/* =====================================================
+   화면
+   ===================================================== */
+function stageTabs(){
+  const t=(n,label,done,open)=>`<button class="stab" aria-pressed="${stage===n}" data-act="stage" data-arg="${n}"><b>${n}단계${done?' · 완료':(open?'':' · 잠김')}</b><span>${label}</span></button>`;
+  return `<nav class="stabs" aria-label="단계 선택">${t(1,'문자',stage1Done(),true)}${t(2,'단어',stage2Done(),stage2Open())}${t(3,'한자',stage3Done(),stage3Open())}${t(4,'문장·문법',stage4Done(),stage4Open())}${t(5,'실전·종합',stage5Done(),stage5Open())}</nav>`;
+}
+function unitCard(u,withSample){
+  const p=store.bestPct[u.id];
+  return `<section class="set">
+    <div class="top"><div><div class="sample ${u.kind==='word'||u.kind==='sent'?'w':''}" aria-hidden="true">${u.sample}</div></div>
+    <span class="badge ${store.passed[u.id]?'pass':'todo'}">${store.passed[u.id]?'合格':'미합격'}</span></div>
+    <div><h2>${u.name}</h2><p class="muted small">${u.meta}${p!=null?` · 최고 ${Math.round(p*100)}점`:''}</p></div>
+    <div class="row"><button class="btn" data-act="study" data-arg="${u.id}">학습하기</button>
+    <button class="btn primary" data-act="setup" data-arg="${u.id}">퀴즈 풀기</button></div>
+  </section>`;
+}
+function reviewCard(kind){
+  const w=wrongCount(kind),id=REVIEW_ID[kind],nm=UNIT_NAME[kind];
+  return `<section class="set"><div class="top"><div><h2>${kind==='sent'?'문장 오답 복습':'오답 복습'}</h2>
+    <p class="muted small">${w?`틀렸던 ${nm} ${w}개를 다시 풀어요. 맞히면 목록에서 줄어요.`:`아직 틀린 ${nm}${kind==='sent'?'이':'가'} 없어요.`}</p></div></div>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${id}" ${w?'':'disabled'}>복습 퀴즈</button></div></section>`;
+}
+function progressBars(list){return `<div class="progress" aria-hidden="true">${list.map(s=>`<i class="${store.passed[s.id]?'on':''}"></i>`).join('')}</div><p class="small muted" style="margin-top:8px">${saveText()}</p>`;}
+
+function home1(){
+  const n=passedIn(SETS);
+  return `<header class="hero"><div class="gbox" aria-hidden="true"><span>あ</span></div>
+      <div><p class="eyebrow">단계별 일본어 학습 프로그램</p><h1>1단계 · 문자 학습</h1></div></header>
+    <p class="muted">히라가나와 가타카나, 탁음과 반탁음을 표로 익히고 마이크로 직접 읽어 보세요. 세트마다 ${Math.round(PASS*100)}점 이상이면 합격이에요.</p>
+    <div><div class="row spread small"><b>합격 ${n} / ${SETS.length} 세트</b>${micBadge()}</div>${progressBars(SETS)}</div>
+    <div class="sets">${SETS.map(unitCard).join('')}</div>
+    ${reviewCard('kana')}
+    <section class="set ${stage1Done()?'':'locked'}"><div class="top"><div><h2>2단계 · 단어 학습</h2>
+      <p class="muted small">${stage1Done()?'1단계를 모두 합격했어요. 2단계가 열렸어요.':'1단계 네 세트를 모두 합격하면 열려요.'}</p></div>
+      <span class="badge todo">${stage1Done()?'열림':'잠김'}</span></div>
+      ${stage1Done()?'<div class="row"><button class="btn primary" data-act="stage" data-arg="2">2단계로 가기</button></div>':''}</section>`;
+}
+function home2(){
+  if(!stage2Open()){
+    return `<section class="set locked"><h2>2단계는 아직 잠겨 있어요</h2>
+      <p class="muted">1단계 네 세트를 모두 합격하면 열려요. 지금 ${passedIn(SETS)} / ${SETS.length} 세트를 합격했어요.</p>
+      <div class="row"><button class="btn" data-act="stage" data-arg="1">1단계로 가기</button>
+      <button class="btn" data-act="open2">미리 열어 보기</button></div></section>`;
+  }
+  const n=passedIn(WSETS);
+  return `<header class="hero"><div class="gbox words" aria-hidden="true"><span>ことば</span></div>
+      <div><p class="eyebrow">단계별 일본어 학습 프로그램</p><h1>2단계 · 단어 학습</h1></div></header>
+    <p class="muted">생활 속 기초 단어를 주제별로 익혀요. 뜻과 발음을 확인한 뒤 읽기, 뜻 고르기, 짝 맞추기 퀴즈로 복습해 보세요. 한자는 3단계에서 배워서 단어는 모두 가나로 보여 드려요.</p>
+    <div><div class="row spread small"><b>합격 ${n} / ${WSETS.length} 주제</b>${micBadge()}</div>${progressBars(WSETS)}</div>
+    <div class="sets">${WSETS.map(unitCard).join('')}</div>
+    ${reviewCard('word')}
+    <section class="set ${stage2Done()?'':'locked'}"><div class="top"><div><h2>3단계 · 한자 학습</h2>
+      <p class="muted small">${stage2Done()?'2단계를 모두 합격했어요. 3단계가 열렸어요.':'2단계 주제를 모두 합격하면 열려요.'}</p></div>
+      <span class="badge todo">${stage2Done()?'열림':'잠김'}</span></div>
+      ${stage2Done()?'<div class="row"><button class="btn primary" data-act="stage" data-arg="3">3단계로 가기</button></div>':''}</section>`;
+}
+function home3(){
+  if(!stage3Open()){
+    return `<section class="set locked"><h2>3단계는 아직 잠겨 있어요</h2>
+      <p class="muted">2단계 주제 아홉 개를 모두 합격하면 열려요. 지금 ${passedIn(WSETS)} / ${WSETS.length} 주제를 합격했어요.</p>
+      <div class="row"><button class="btn" data-act="stage" data-arg="2">2단계로 가기</button>
+      <button class="btn" data-act="open3">미리 열어 보기</button></div></section>`;
+  }
+  const n=passedIn(KSETS);
+  return `<header class="hero"><div class="gbox words" aria-hidden="true"><span>漢字</span></div>
+      <div><p class="eyebrow">단계별 일본어 학습 프로그램</p><h1>3단계 · 한자 학습</h1></div></header>
+    <p class="muted">그림처럼 생긴 한자부터 시작해요. 한자마다 뜻과 한국 한자음, 일본어 읽기, 외우기 이야기, 따라 쓰기 칸이 있어요. 한국 한자음을 알면 일본어 음독도 훨씬 쉬워져요.</p>
+    <div><div class="row spread small"><b>합격 ${n} / ${KSETS.length} 세트</b>${micBadge()}</div>${progressBars(KSETS)}</div>
+    <div class="sets">${KSETS.map(unitCard).join('')}</div>
+    ${reviewCard('kanji')}
+    <section class="set ${stage3Done()?'':'locked'}"><div class="top"><div><h2>4단계 · 문장과 문법</h2>
+      <p class="muted small">${stage3Done()?'3단계를 모두 합격했어요. 4단계가 열렸어요.':'3단계 한자 세트를 모두 합격하면 열려요.'}</p></div>
+      <span class="badge todo">${stage3Done()?'열림':'잠김'}</span></div>
+      ${stage3Done()?'<div class="row"><button class="btn primary" data-act="stage" data-arg="4">4단계로 가기</button></div>':''}</section>`;
+}
+function lockedStage(n,prev,need,have,total,unitWord){
+  return `<section class="set locked"><h2>${n}단계는 아직 잠겨 있어요</h2>
+    <p class="muted">${need} 지금 ${have} / ${total} ${unitWord}를 합격했어요.</p>
+    <div class="row"><button class="btn" data-act="stage" data-arg="${prev}">${prev}단계로 가기</button>
+    <button class="btn" data-act="open${n}">미리 열어 보기</button></div></section>`;
+}
+function home4(){
+  if(!stage4Open())return lockedStage(4,3,'3단계 한자 세트 다섯 개를 모두 합격하면 열려요.',passedIn(KSETS),KSETS.length,'세트');
+  const n=passedIn(SSETS);
+  return `<header class="hero"><div class="gbox words" aria-hidden="true"><span>文法</span></div>
+      <div><p class="eyebrow">단계별 일본어 학습 프로그램</p><h1>4단계 · 문장과 문법</h1></div></header>
+    <p class="muted">지금까지 배운 글자·단어·한자로 짧은 문장을 읽어요. 문법 설명과 예문을 본 뒤 해석 고르기, 빈칸 채우기, 어순 맞추기, 직접 해석하기, 소리 내어 읽기로 연습해요. 한자 위에는 읽는 법(후리가나)이 달려 있어요.</p>
+    <div><div class="row spread small"><b>합격 ${n} / ${SSETS.length} 단원</b>${micBadge()}</div>${progressBars(SSETS)}</div>
+    <div class="sets">${SSETS.map(unitCard).join('')}</div>
+    ${reviewCard('sent')}
+    <section class="set ${stage4Done()?'':'locked'}"><div class="top"><div><h2>5단계 · 실전 응용과 종합 테스트</h2>
+      <p class="muted small">${stage4Done()?'4단계를 모두 합격했어요. 5단계가 열렸어요.':'4단계 단원을 모두 합격하면 열려요.'}</p></div>
+      <span class="badge todo">${stage4Done()?'열림':'잠김'}</span></div>
+      ${stage4Done()?'<div class="row"><button class="btn primary" data-act="stage" data-arg="5">5단계로 가기</button></div>':''}</section>`;
+}
+function finalCard(){
+  const p=store.bestPct.final,lf=store.prefs.lastFinal;
+  const last=lf?FINAL_AREAS.filter(a=>lf[a.kind]&&lf[a.kind][1]).map(a=>`${a.name} ${Math.round(lf[a.kind][0]/lf[a.kind][1]*100)}`).join(' · '):'';
+  return `<section class="set"><div class="top"><div><div class="sample w" aria-hidden="true">総合テスト</div></div>
+    <span class="badge ${store.passed.final?'pass':'todo'}">${store.passed.final?'合格':'미합격'}</span></div>
+    <div><h2>종합 테스트</h2><p class="muted small">20문제 · 문자 3 · 단어 4 · 한자 4 · 문장 9 (주관식 해석 3 포함)${p!=null?` · 최고 ${Math.round(p*100)}점`:''}</p>
+    ${last?`<p class="small" style="margin-top:4px">지난 시험 영역별 점수: ${last}</p>`:''}</div>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="final">종합 테스트 보기</button></div></section>`;
+}
+function home5(){
+  if(!stage5Open())return lockedStage(5,4,'4단계 단원 여섯 개를 모두 합격하면 열려요.',passedIn(SSETS),SSETS.length,'단원');
+  const n=passedIn(LSETS)+(store.passed.final?1:0);
+  return `<header class="hero"><div class="gbox words" aria-hidden="true"><span>実戦</span></div>
+      <div><p class="eyebrow">단계별 일본어 학습 프로그램</p><h1>5단계 · 실전 응용과 종합 테스트</h1></div></header>
+    <p class="muted">난이도별 실전 문장을 직접 소리 내어 읽고 한국어로 해석해요. 마지막 종합 테스트는 1~4단계 전체에서 객관식과 주관식으로 나오고, 결과에 따라 부족한 영역과 복습할 곳을 알려 드려요.</p>
+    <div><div class="row spread small"><b>합격 ${n} / ${LSETS.length+1}</b>${micBadge()}</div>${progressBars(LSETS.concat([{id:'final'}]))}</div>
+    <div class="sets">${LSETS.map(unitCard).join('')}</div>
+    ${finalCard()}
+    ${reviewCard('sent')}
+    ${stage5Done()?'<section class="set"><div class="row" style="gap:16px"><span class="hanko">修了</span><p>다섯 단계를 모두 마쳤어요. 틀린 문장 복습과 종합 테스트로 실력을 계속 다듬어 보세요.</p></div></section>':''}`;
+}
+let showBackup=false,backupMsg='';
+function makeBackup(){try{return btoa(unescape(encodeURIComponent(snapJson())));}catch(e){return '';}}
+function restoreBackup(code){
+  try{
+    const json=decodeURIComponent(escape(atob(String(code).trim())));
+    const r=mergeRemote({json});
+    if(!r)return false;
+    save();return true;
+  }catch(e){return false;}
+}
+function backupSection(){
+  return `<section class="set bk"><div class="top"><div><h2>진도 백업·복원</h2>
+    <p class="muted small">기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 코드를 복사해 두세요. 새 기기에서 붙여넣으면 진도가 돌아와요.</p></div>
+    <button class="btn" data-act="bk-toggle">${showBackup?'닫기':'열기'}</button></div>
+    ${showBackup?`<div class="bk" style="display:flex;flex-direction:column;gap:8px">
+      <label class="small muted" for="bk-out">내 백업 코드</label>
+      <textarea id="bk-out" readonly>${makeBackup()}</textarea>
+      <div class="row"><button class="btn" data-act="bk-copy">코드 복사</button></div>
+      <label class="small muted" for="bk-in">복원할 코드 붙여넣기</label>
+      <textarea id="bk-in" placeholder="여기에 백업 코드를 붙여넣고 복원을 누르세요"></textarea>
+      <div class="row"><button class="btn primary" data-act="bk-restore">복원하기</button></div>
+      <p class="small" id="bk-msg">${esc(backupMsg)}</p></div>`:''}
+  </section>`;
+}
+function homeView(){return stageTabs()+([home1,home2,home3,home4,home5][stage-1]||home1)()+backupSection();}
+
+function studyKana(s){
+  const rows=s.table.map(r=>`<div class="crow"><div class="lab">${r.label}</div>${r.cells.map(c=>c?
+    `<button class="cell ${playingKey===c.id?'playing':''}" data-act="play" data-arg="${c.id}" aria-label="${c.k} ${c.h[0]}">
+      <span class="k">${c.k}</span><span class="h">${c.h[0]}</span><span class="r">${c.r}</span></button>`:
+    '<div class="cell empty"></div>').join('')}</div>`).join('');
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button><span class="muted small">${s.meta}</span></div>
+    <div><p class="eyebrow">학습하기</p><h1>${s.name}</h1></div>
+    <p class="muted">글자를 누르면 일본어 발음이 나와요. 한글 표기는 가장 가까운 소리예요. か행·た행은 단어 첫머리에서는 '가·다'에 가깝게 들리기도 해요.</p>
+    <div class="chart">${rows}</div>
+    <p class="note" style="align-self:center">소리가 나지 않으면 기기에 일본어 음성이 없는 경우예요.</p>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${s.id}">이 세트 퀴즈 풀기</button></div>`;
+}
+function studyWords(s){
+  const rows=s.items.map(w=>{
+    const veiled=hideMeaning&&!revealed.includes(w.id);
+    return `<button class="wrow ${playingKey===w.id?'playing':''}" data-act="playw" data-arg="${w.id}" aria-label="${w.w} ${esc(w.m)}">
+      <span><span class="ww">${w.w}</span><span class="wr">${w.r}</span></span>
+      <span class="wm ${veiled?'veil':''}">${esc(w.m)}</span><span class="spk">${ICON_SPK}</span></button>`;}).join('');
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button><span class="muted small">${s.meta}</span></div>
+    <div><p class="eyebrow">학습하기</p><h1>${s.name}</h1></div>
+    <p class="muted">단어를 누르면 발음이 나와요. 로마자는 읽는 법을 돕는 표기예요.</p>
+    <div class="seg"><button class="chip" aria-pressed="${hideMeaning}" data-act="veil">뜻 가리고 외우기</button></div>
+    ${hideMeaning?'<p class="muted small">단어를 누르면 그 단어의 뜻이 보여요.</p>':''}
+    <div class="wlist2">${rows}</div>
+    <p class="note" style="align-self:center">소리가 나지 않으면 기기에 일본어 음성이 없는 경우예요.</p>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${s.id}">이 주제 퀴즈 풀기</button></div>`;
+}
+function studyKanji(s){
+  if(kid)return kanjiDetail(s);
+  const cards=s.items.map(k=>`<button class="kcard" data-act="kdetail" data-arg="${k.id}" aria-label="${k.k} ${esc(k.mean)}">
+    <span class="kk">${k.k}</span><span class="km ${hideMeaning?'veil':''}">${esc(k.mean)}</span><span class="ks ${hideMeaning?'veil':''}">${k.kor}</span></button>`).join('');
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button><span class="muted small">${s.meta}</span></div>
+    <div><p class="eyebrow">학습하기</p><h1>${s.name}</h1></div>
+    <p class="muted">${esc(s.intro)}</p>
+    <p class="muted small">한자를 누르면 뜻, 읽는 법, 외우는 이야기, 따라 쓰기 칸이 나와요.</p>
+    <div class="seg"><button class="chip" aria-pressed="${hideMeaning}" data-act="veil">뜻 가리고 외우기</button></div>
+    <div class="kgrid">${cards}</div>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${s.id}">이 세트 퀴즈 풀기</button></div>`;
+}
+function kanjiDetail(s){
+  const k=ALL.get(kid),idx=s.items.indexOf(k),n=s.items.length;
+  const words=k.words.map((w,i)=>`<button class="wrow" data-act="playkw" data-arg="${k.id}#${i}" aria-label="${w.w} ${esc(w.m)}">
+      <span><span class="ww">${w.w}</span><span class="wr">${w.r}</span></span><span class="wm">${esc(w.m)}</span><span class="spk">${ICON_SPK}</span></button>`).join('');
+  return `<div class="row spread"><button class="btn ghost" data-act="kback">← 한자 목록</button><span class="muted small">${idx+1} / ${n}</span></div>
+    <div class="kdetail">
+      <button class="gbox kbig" data-act="playk" data-arg="${k.id}" aria-label="${k.k} 발음 듣기"><span>${k.k}</span></button>
+      <div class="ktags">
+        <div class="kt"><small>뜻 · 한국 한자음</small><b>${esc(k.mean)} · ${k.kor}</b></div>
+        <div class="kt"><small>음독 (한자어에서 나는 소리)</small><b>${k.on}</b></div>
+        <div class="kt"><small>훈독 (우리말 뜻으로 읽는 소리)</small><b>${k.kun||'없음'}</b></div>
+        <div class="kt"><small>획수</small><b>${k.strokes}획</b></div>
+      </div></div>
+    <div class="story"><h2>이렇게 외워요</h2><p>${esc(k.story)}</p></div>
+    <div><h2>이 한자가 들어간 단어</h2><div class="wlist2" style="margin-top:10px">${words}</div></div>
+    <div class="panel pad"><h2 style="align-self:flex-start">따라 써 보기</h2>
+      <p class="muted small" style="align-self:flex-start">${padGhost?'연한 글자 위를 손가락이나 마우스로 따라 써요.':'연한 글자 없이 기억해서 써 봐요.'} 획순 안내는 없고, 맞는지는 위의 글자와 직접 비교해요.</p>
+      <canvas id="pad" width="360" height="360" aria-label="한자 쓰기 칸"></canvas>
+      <div class="row"><button class="btn" data-act="padclear">지우기</button>
+        <button class="btn" data-act="padghost">${padGhost?'연한 글자 끄기':'연한 글자 켜기'}</button></div></div>
+    <div class="navrow"><button class="btn" data-act="kprev" ${idx<=0?'disabled':''}>← 이전 한자</button>
+      <button class="btn" data-act="knext" ${idx>=n-1?'disabled':''}>다음 한자 →</button></div>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${s.id}">이 세트 퀴즈 풀기</button></div>`;
+}
+function setupPad(){
+  const c=document.getElementById('pad');if(!c||!kid)return;
+  const k=ALL.get(kid),ctx=c.getContext('2d'),W=c.width;
+  const cs=getComputedStyle(document.documentElement);
+  const ink=cs.getPropertyValue('--ink').trim()||'#222',grid=cs.getPropertyValue('--grid').trim()||'#888';
+  ctx.clearRect(0,0,W,W);
+  ctx.strokeStyle=grid;ctx.lineWidth=1.5;ctx.setLineDash([8,8]);
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,W);ctx.moveTo(0,W/2);ctx.lineTo(W,W/2);ctx.stroke();ctx.setLineDash([]);
+  if(padGhost){
+    ctx.globalAlpha=.16;ctx.fillStyle=ink;ctx.font=(W*.78)+'px "Klee One","Noto Sans JP","Hiragino Sans","Yu Gothic",serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(k.k,W/2,W/2+W*.04);ctx.globalAlpha=1;
+  }
+  ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=W*.026;ctx.lineCap='round';ctx.lineJoin='round';
+  let drawing=false,lx=0,ly=0;
+  const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height];};
+  c.onpointerdown=e=>{e.preventDefault();drawing=true;[lx,ly]=pos(e);try{c.setPointerCapture(e.pointerId);}catch(x){}
+    ctx.beginPath();ctx.arc(lx,ly,ctx.lineWidth/2,0,7);ctx.fill();};
+  c.onpointermove=e=>{if(!drawing)return;const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();lx=x;ly=y;};
+  c.onpointerup=c.onpointercancel=()=>{drawing=false;};
+}
+function studySent(s){
+  const furi=store.prefs.furi;
+  const pts=s.points?`<div><h2>문법 포인트</h2><div class="gram" style="margin-top:10px">${s.points.map(p=>`<div class="gp"><b>${esc(p[0])}</b><span class="gm">${esc(p[1])}</span><p>${esc(p[2])}</p></div>`).join('')}</div></div>`:'';
+  const rows=s.items.map(it=>{
+    const open=sopen.includes(it.id),veiled=hideMeaning&&!revealed.includes(it.id);
+    return `<div class="srow ${open?'open':''}"><button class="shead" data-act="sopen" data-arg="${it.id}" aria-expanded="${open}">
+        <span class="sj">${sentHTML(it,{furi})}</span><span class="sr">${it.r}</span><span class="sk ${veiled?'veil':''}">${esc(it.ko)}</span></button>
+      ${open?`<div class="sbody"><div class="toks">${it.toks.map(t=>`<span class="tk"><b>${esc(t.s)}</b><small>${esc(t.r.replace(/[{}]/g,''))}</small><i>${esc(t.g)}</i></span>`).join('')}</div>
+        ${it.note?`<p class="small">${esc(it.note)}</p>`:''}
+        <button class="btn" data-act="splay" data-arg="${it.id}">${ICON_SPK} 다시 듣기</button></div>`:''}</div>`;}).join('');
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button><span class="muted small">${s.meta}</span></div>
+    <div><p class="eyebrow">학습하기</p><h1>${s.name}</h1></div>
+    <p class="muted">${esc(s.intro)}</p>
+    ${pts}
+    <div><h2>예문</h2><p class="muted small" style="margin-top:4px">문장을 누르면 발음이 나오고, 조각마다 읽기와 뜻, 해설이 펼쳐져요.</p></div>
+    <div class="seg"><button class="chip" aria-pressed="${furi}" data-act="furi">한자 읽기 표시</button>
+      <button class="chip" aria-pressed="${hideMeaning}" data-act="veil">해석 가리고 읽기</button></div>
+    <div class="slist">${rows}</div>
+    <p class="note" style="align-self:center">소리가 나지 않으면 기기에 일본어 음성이 없는 경우예요.</p>
+    <div class="row"><button class="btn primary" data-act="setup" data-arg="${s.id}">이 ${s.stage===4?'단원':'세트'} 퀴즈 풀기</button></div>`;
+}
+function studyView(s){return s.kind==='kana'?studyKana(s):s.kind==='kanji'?studyKanji(s):s.kind==='sent'?studySent(s):studyWords(s);}
+
+function finalSetup(){
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button></div>
+    <div><p class="eyebrow">5단계</p><h1>종합 테스트</h1></div>
+    <div class="panel">
+      <div><h2>이렇게 나와요</h2>
+      <div class="wlist" style="margin-top:10px">
+        <div class="witem"><div class="t"><b>문자 3문제</b><br><span class="small muted">글자를 보고 읽는 법 고르기</span></div></div>
+        <div class="witem"><div class="t"><b>단어 4문제</b><br><span class="small muted">단어를 보고 뜻 고르기</span></div></div>
+        <div class="witem"><div class="t"><b>한자 4문제</b><br><span class="small muted">한자 뜻 고르기 2 · 한자 단어 읽기 2</span></div></div>
+        <div class="witem"><div class="t"><b>문장 9문제</b><br><span class="small muted">해석 고르기 2 · 빈칸 채우기 2 · 어순 맞추기 2 · 직접 해석하기(주관식) 3</span></div></div>
+      </div></div>
+      <p class="muted small">문제는 매번 1~5단계 전체에서 새로 뽑혀요. ${Math.round(PASS*100)}점 이상이면 합격이고, 끝나면 영역별 점수와 복습할 곳을 알려 드려요. 틀린 문제는 각 단계의 오답 복습에 들어가요.</p>
+      <div class="row"><button class="btn primary" data-act="start" data-arg="final">시작하기</button></div>
+    </div>`;
+}
+function setupView(id){
+  if(id==='final')return finalSetup();
+  const review=isReview(id);
+  const kind=kindOfId(id);
+  const name=review?'오답 복습':unitOf(id).name;
+  const c=store.prefs.count;
+  let modes,m;
+  if(kind==='kana'){
+    m=store.prefs.mode;
+    modes=[['speak','소리 내어 읽기 (마이크)'],['choice','읽는 법 고르기']];
+  }else if(kind==='sent'){
+    m=store.prefs.smode;
+    modes=[['smeaning','문장 → 해석 고르기'],['sfill','빈칸 채우기 (문법 고르기)'],['sorder','어순 맞추기 (조각 배열)'],['strans','직접 해석하기 (주관식)'],['speak','문장 소리 내어 읽기 (마이크)']];
+  }else if(kind==='kanji'){
+    m=store.prefs.kmode;
+    modes=[['kmeaning','한자 → 뜻 고르기'],['kword','뜻 → 한자 고르기'],['kread','단어 읽는 법 고르기'],['speak','단어 소리 내어 읽기 (마이크)']];
+  }else{
+    m=store.prefs.wmode;
+    modes=[['speak','소리 내어 읽기 (마이크)'],['meaning','단어 → 뜻 고르기'],['word','뜻 → 단어 고르기'],['match','뜻 연결하기 (짝 맞추기)']];
+  }
+  const desc={
+    smeaning:'일본어 문장을 보고 알맞은 한국어 해석을 골라요.',
+    sfill:'한국어 해석을 힌트로, 문장의 빈칸에 들어갈 조사나 문법 표현을 골라요.',
+    sorder:'흩어진 문장 조각을 눌러 올바른 일본어 어순으로 문장을 완성해요.',
+    strans:'일본어 문장을 보고 한국어로 직접 해석해 적어요. 핵심 낱말이 들어 있으면 정답이고, 모범 해석과 해설을 보여 드려요. 뜻이 같은데 오답이 나오면 직접 정답으로 바꿀 수 있어요.',
+    speak:'글자·단어·문장을 보고 일본어로 읽으면 맞았는지 바로 알려 드려요. 한국어로 인식돼도 발음이 비슷하면 정답이고, 틀려도 한 번은 다시 도전할 수 있어요. 마이크를 쓸 수 없으면 직접 입력으로 바뀌어요.',
+    choice:'글자를 보고 알맞은 한글 읽기를 골라요.',
+    meaning:'일본어 단어를 보고 알맞은 한국어 뜻을 골라요.',
+    word:'한국어 뜻을 보고 알맞은 일본어 단어를 골라요.',
+    kmeaning:'한자를 보고 알맞은 한국어 뜻을 골라요.',
+    kword:'한국어 뜻을 보고 알맞은 한자를 골라요.',
+    kread:'한자 단어(예: 日曜日)를 보고 알맞은 읽는 법을 골라요.',
+    match:'일본어 단어 5개와 한국어 뜻 5개를 한 판에 연결해요. 한 번에 맞힌 단어만 점수가 돼요.'
+  };
+  const unit=kind==='kana'?'글자':'단어';
+  return `<div class="row spread"><button class="btn ghost" data-act="home">← 홈</button></div>
+    <div><p class="eyebrow">퀴즈 설정</p><h1>${name}</h1></div>
+    <div class="panel">
+      <div><h2>풀이 방식</h2><div class="seg" style="margin-top:10px">
+        ${modes.map(([k,l])=>`<button class="chip" aria-pressed="${m===k}" data-act="pref-mode" data-arg="${k}">${l}</button>`).join('')}</div>
+        <p class="muted small" style="margin-top:10px">${desc[m]}</p>
+      </div>
+      ${kind==='sent'&&!review?`<div><h2>문제 수</h2><p class="muted small" style="margin-top:6px">이 ${unitOf(id).stage===4?'단원':'세트'}의 문장 ${unitOf(id).items.length}개를 모두 풀어요.</p></div>`
+      :`<div><h2>문제 수</h2><div class="seg" style="margin-top:10px">
+        <button class="chip" aria-pressed="${c===10}" data-act="pref-count" data-arg="10">10${kind==='word'?'단어':'문제'}</button>
+        <button class="chip" aria-pressed="${c===20}" data-act="pref-count" data-arg="20">20${kind==='word'?'단어':'문제'}</button></div></div>`}
+      ${kind==='sent'?`<div><h2>한자 읽기</h2><div class="seg" style="margin-top:10px"><button class="chip" aria-pressed="${store.prefs.furi}" data-act="furi">한자 위에 읽는 법 표시</button></div></div>`:''}
+      ${m==='speak'?micBadge():''}
+      <div class="row"><button class="btn primary" data-act="start" data-arg="${id}">시작하기</button></div>
+    </div>`;
+}
+
+function micControls(){
+  const ph=Q.phase,what=Q.kind==='kana'?'글자':Q.kind==='sent'?'문장':'단어';
+  if(ph==='listening'||ph==='starting'){
+    return `<button class="mic live" data-act="mic" aria-label="말하기를 끝내고 확인"> ${ICON_MIC}</button>
+      <p class="prompt">${ph==='starting'?'마이크를 여는 중…':'듣고 있어요. 다 읽었으면 마이크를 눌러 주세요.'}</p>
+      <div class="heard" id="heard">${esc(Q.heard||Q.partial)}</div>`;
+  }
+  if(ph==='judging')return `<p class="prompt">확인하는 중…</p><div class="heard" id="heard">${esc(Q.heard||Q.partial)}</div>`;
+  return `<button class="mic" data-act="mic" aria-label="눌러서 말하기">${ICON_MIC}</button>
+    <p class="prompt">${Q.msg?esc(Q.msg):`마이크를 누르고 이 ${what}${what==='문장'?'을':'를'} 소리 내어 읽어 보세요.`}</p>
+    ${retryHint()}
+    <button class="btn ghost" data-act="typed">마이크 없이 직접 입력하기</button>`;
+}
+function typedControls(){
+  const kana=Q.kind==='kana',sent=Q.kind==='sent';
+  return `<div class="typed"><label for="ans" class="prompt">${kana?'히라가나, 로마자, 한글 중 하나로 읽는 법을 적어 주세요.':sent?'문장 전체를 가나나 로마자로 적어 주세요.':'가나, 로마자, 한글 중 하나로 읽는 법을 적어 주세요.'}</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${kana?'예: a, あ, 아':sent?'예: わたしはがくせいです':'예: mizu, みず, 미즈'}">
+    <button class="btn primary" data-act="submit">확인</button></div>
+    ${Q.msg?`<p class="small" style="color:var(--bad)">${esc(Q.msg)}</p>`:''}
+    ${retryHint()}
+    ${dict?'<button class="btn ghost" data-act="typed">마이크로 말하기</button>':''}</div>`;
+}
+function resultPanel(it){
+  const r=Q.res,last=Q.i===totalSteps()-1;
+  const said=r.said?`<p>${r.label}: <span>${esc(r.said)}</span></p>`:'';
+  if(it.kind==='sent'){
+    const fix=Q.mode==='strans'&&!r.ok&&!Q.overridden;
+    return `<div class="verdict ${r.ok?'ok':'bad'}"><span class="mark" aria-hidden="true">${r.ok?'○':'×'}</span>
+      <div><b>${r.ok?(Q.overridden?'정답 (직접 확인)':'정답'):'오답'}</b>${said||(Q.mode==='strans'&&!r.ok?'<p>해석을 적지 않았어요.</p>':'')}</div></div>
+    <div class="sans"><span class="sj">${sentHTML(it,{furi:true})}</span>
+      <button class="iconbtn" data-act="play-q" aria-label="발음 듣기">${ICON_SPK}</button>
+      <span class="sr">${it.r}</span><b>${Q.mode==='strans'?'모범 해석: ':''}${esc(it.ko)}</b>
+      ${it.note?`<p class="small">${esc(it.note)}</p>`:''}</div>
+    ${fix?'<button class="btn" data-act="override">내 해석도 뜻이 같아요 · 정답으로 바꾸기</button>':''}
+    ${audioHint?'<p class="note">소리가 자동으로 나오지 않았어요. 스피커 버튼을 눌러 들어 보세요.</p>':''}
+    <button class="btn primary" data-act="next">${last?'결과 보기':'다음 문제'} <span class="small" style="opacity:.75">(Enter)</span></button>`;
+  }
+  const word=it.kind==='word';
+  if(it.kind==='kanji'){
+    const c=Q.cur;
+    return `<div class="verdict ${r.ok?'ok':'bad'}"><span class="mark" aria-hidden="true">${r.ok?'○':'×'}</span>
+      <div><b>${r.ok?'정답':'오답'}</b>${said}</div></div>
+    <div class="answer"><span class="k">${it.k}</span><div class="t"><b>${esc(it.mean)} · ${it.kor}</b><br><span class="small">음독 ${it.on} / 훈독 ${it.kun||'없음'}${c?`<br>${c.w} (${c.base}) · ${esc(c.m)}`:''}</span></div>
+      <button class="iconbtn" data-act="play-q" aria-label="발음 듣기">${ICON_SPK}</button></div>
+    ${audioHint?'<p class="note">소리가 자동으로 나오지 않았어요. 스피커 버튼을 눌러 들어 보세요.</p>':''}
+    <button class="btn primary" data-act="next">${last?'결과 보기':'다음 문제'} <span class="small" style="opacity:.75">(Enter)</span></button>`;
+  }
+  return `<div class="verdict ${r.ok?'ok':'bad'}"><span class="mark" aria-hidden="true">${r.ok?'○':'×'}</span>
+      <div><b>${r.ok?'정답':'오답'}</b>${said}</div></div>
+    <div class="answer"><span class="k ${word?'w':''}">${it.k}</span><div class="t"><b>${esc(it.h[0])}</b> · ${it.r}</div>
+      <button class="iconbtn" data-act="play-q" aria-label="발음 듣기">${ICON_SPK}</button></div>
+    ${audioHint?'<p class="note">소리가 자동으로 나오지 않았어요. 스피커 버튼을 눌러 들어 보세요.</p>':''}
+    <button class="btn primary" data-act="next">${last?'결과 보기':'다음 문제'} <span class="small" style="opacity:.75">(Enter)</span></button>`;
+}
+function matchView(){
+  const b=Q.b,fin=!!Q.res;
+  const left=b.items.map((it,i)=>{const d=b.doneL.includes(i);
+    return `<button class="mbtn ${d?'done':''} ${b.sel===i?'sel':''}" data-act="mleft" data-arg="${i}" ${d?'disabled':''}><span class="ww">${it.w}</span><span class="wr">${it.r}</span></button>`;}).join('');
+  const right=b.order.map((oi,j)=>{const d=b.doneR.includes(j);
+    return `<button class="mbtn ${d?'done':''} ${b.flash===j?'bad':''}" data-act="mright" data-arg="${j}" ${d?'disabled':''}>${esc(b.items[oi].m)}</button>`;}).join('');
+  const clean=b.items.length-b.missed.length;
+  return `<div class="match"><div class="mcol">${left}</div><div class="mcol">${right}</div></div>
+    ${fin?`<div class="verdict ${clean===b.items.length?'ok':'bad'}"><span class="mark" aria-hidden="true">${clean===b.items.length?'○':'△'}</span>
+        <div><b>${b.items.length}개 중 ${clean}개를 한 번에 맞혔어요</b></div></div>
+      <button class="btn primary" data-act="next">${Q.i===totalSteps()-1?'결과 보기':'다음 판'} <span class="small" style="opacity:.75">(Enter)</span></button>`
+    :`<p class="note">${b.sel<0?'왼쪽 단어를 먼저 누르고, 오른쪽에서 뜻을 골라 연결하세요.':'이제 오른쪽에서 알맞은 뜻을 눌러 주세요.'}</p>`}`;
+}
+function totalSteps(){return Q.mode==='match'?Math.ceil(Q.list.length/5):Q.list.length;}
+function quizView(){
+  const n=totalSteps();
+  const done=Q.i+(Q.res?1:0);
+  const head=`<div class="qhead"><button class="btn ghost" data-act="quit">그만하기</button>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}"><i style="width:${done/n*100}%"></i></div>
+      <span class="qnum">${Q.i+1} / ${n}</span></div>`;
+  if(Q.mode==='match')return head+`<div class="stage">${matchView()}</div>`;
+  const it=Q.list[Q.i];
+  let card;
+  if(Q.kind==='kana')card=`<div class="gbox"><span>${it.k}</span></div>`;
+  else if(Q.kind==='sent'){
+    const furi=store.prefs.furi,box=`<div class="sbox">${sentHTML(it,{furi,blank:Q.mode==='sfill'})}</div>`;
+    const fc=Q.res?'':`<button class="chip sm" aria-pressed="${furi}" data-act="furi">한자 읽기 ${furi?'숨기기':'보기'}</button>`;
+    if(Q.mode==='smeaning')card=box+`<p class="prompt">이 문장의 뜻은?</p>`+fc;
+    else if(Q.mode==='sfill')card=box+`<p class="prompt">${esc(it.ko)}<br><span class="small">빈칸에 알맞은 말을 고르세요.</span></p>`+fc;
+    else if(Q.mode==='sorder')card=Q.res?'':`<p class="prompt"><b style="color:var(--ink);font-size:1.1rem">${esc(it.ko)}</b><br><span class="small">조각을 눌러 일본어 문장을 완성하세요.</span></p>`+fc;
+    else if(Q.mode==='strans')card=box+`<p class="prompt">이 문장을 한국어로 해석해 보세요.</p>`+fc;
+    else card=box+`<p class="prompt">${esc(it.ko)}</p>`+fc;
+  }
+  else if(Q.mode==='word')card=`<div class="wbox"><span class="wmean">${esc(it.m)}</span></div>`;
+  else if(Q.kind==='kanji'){
+    if(Q.mode==='kmeaning')card=`<div class="gbox"><span>${it.k}</span></div><p class="prompt">이 한자의 뜻은?</p>`;
+    else if(Q.mode==='kword')card=`<div class="wbox"><span class="wmean">${esc(it.mean)}</span></div><p class="prompt">알맞은 한자를 고르세요.</p>`;
+    else card=`<div class="wbox"><span class="ww">${Q.cur.w}</span></div><p class="prompt">${esc(Q.cur.m)}${Q.mode==='kread'?' · 읽는 법은?':''}</p>`;
+  }
+  else card=`<div class="wbox"><span class="ww">${it.w}</span></div>${Q.mode==='speak'?`<p class="prompt">${esc(it.m)}</p>`:''}`;
+  let ctl;
+  if(Q.res)ctl=resultPanel(it);
+  else if(Q.mode==='sorder')ctl=orderControls(it);
+  else if(Q.mode==='strans')ctl=transControls();
+  else if(['choice','meaning','word','kmeaning','kword','kread','smeaning','sfill'].includes(Q.mode)){
+    const cls=(Q.mode==='word'||Q.mode==='kword'||Q.mode==='kread'||Q.mode==='sfill')?'jp':(Q.mode==='meaning'||Q.mode==='kmeaning'||Q.mode==='smeaning')?'txt':'';
+    ctl=`<div class="choices">${Q.choices.map((c,i)=>`<button class="choice ${cls}" data-act="choice" data-arg="${i}">${esc(c)}</button>`).join('')}</div>`;
+  }
+  else if(Q.typed)ctl=typedControls();
+  else ctl=micControls();
+  return head+`<div class="stage">${card}${ctl}</div>`;
+}
+function orderControls(it){
+  const o=Q.ord,furi=store.prefs.furi;
+  const built=o.picked.map((ti,j)=>`<button class="tok on" data-act="ounpick" data-arg="${j}" aria-label="${esc(it.toks[ti].s)} 빼기">${rubyTok(it.toks[ti],furi)}</button>`).join('');
+  const pool=o.pool.map(ti=>o.picked.includes(ti)?`<span class="tok ghost" aria-hidden="true">${rubyTok(it.toks[ti],furi)}</span>`
+    :`<button class="tok" data-act="opick" data-arg="${ti}">${rubyTok(it.toks[ti],furi)}</button>`).join('');
+  return `<div class="build" aria-live="polite">${built||'<span class="muted small">아래 조각을 순서대로 눌러요. 잘못 놓은 조각은 다시 누르면 빠져요.</span>'}</div>
+    <div class="tpool">${pool}</div>
+    <div class="row"><button class="btn" data-act="oreset" ${o.picked.length?'':'disabled'}>처음부터</button>
+      <button class="btn primary" data-act="ocheck" ${o.picked.length===it.toks.length?'':'disabled'}>확인</button></div>`;
+}
+function transControls(){
+  return `<div class="typed"><label for="tr" class="prompt">내 해석</label>
+    <textarea id="tr" rows="2" placeholder="한국어로 적어 주세요"></textarea>
+    ${Q.msg?`<p class="small" style="color:var(--bad)">${esc(Q.msg)}</p>`:''}
+    <div class="row"><button class="btn primary" data-act="tsubmit">확인</button><button class="btn ghost" data-act="tskip">모르겠어요</button></div></div>`;
+}
+function wrongItem(it){
+  if(it.kind==='sent')return `<div class="witem s"><div class="t"><span class="sj">${sentHTML(it,{furi:true})}</span><br><span class="small">${esc(it.ko)}</span></div>
+    <button class="iconbtn" data-act="play" data-arg="${it.id}" aria-label="발음 듣기">${ICON_SPK}</button></div>`;
+  return `<div class="witem"><span class="k ${it.kind==='word'?'w':''}">${it.k}</span><div class="t"><b>${esc(it.h[0])}</b> · ${it.r}</div>
+    <button class="iconbtn" data-act="play" data-arg="${it.id}" aria-label="발음 듣기">${ICON_SPK}</button></div>`;
+}
+function areaScores(results){
+  const o={};
+  FINAL_AREAS.forEach(a=>{const rs=results.filter(r=>r.it.kind===a.kind);o[a.kind]=[rs.filter(r=>r.ok).length,rs.length];});
+  return o;
+}
+function finalResult(){
+  const n=Q.list.length,pct=Q.right/n,pass=pct>=PASS,sc=areaScores(Q.results);
+  const rows=FINAL_AREAS.map(a=>{const [r,t]=sc[a.kind],p=t?Math.round(r/t*100):0;
+    return `<div class="arow"><span>${a.name}</span><div class="abar" role="img" aria-label="${a.name} ${p}점"><i class="${p<PASS*100?'low':''}" style="width:${p}%"></i></div><b>${r}/${t}</b></div>`;}).join('');
+  const weak=FINAL_AREAS.filter(a=>sc[a.kind][1]&&sc[a.kind][0]/sc[a.kind][1]<PASS).sort((a,b)=>sc[a.kind][0]/sc[a.kind][1]-sc[b.kind][0]/sc[b.kind][1]);
+  const advice=weak.length?weak.map(a=>`<div class="witem"><div class="t"><b>${a.name} 영역 ${Math.round(sc[a.kind][0]/sc[a.kind][1]*100)}점</b><br><span class="small">${a.tip}</span>
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="stage" data-arg="${a.stage}">${a.stage}단계 학습</button>
+      ${wrongCount(a.kind)?`<button class="btn primary" data-act="setup" data-arg="${REVIEW_ID[a.kind]}">오답 복습</button>`:''}</div></div></div>`).join('')
+    :'<p class="muted">모든 영역이 80점 이상이에요. 실전 문장을 소리 내어 읽으며 감각을 유지해 보세요.</p>';
+  const wrongs=Q.results.filter(r=>!r.ok);
+  return `<div><p class="eyebrow">종합 테스트 결과</p><h1>${Q.right} / ${n}</h1></div>
+    <div class="row" style="gap:20px">${pass?'<span class="hanko">合格</span>':''}
+      <p>${pass?'종합 테스트에 합격했어요.'+(stage5Done()?' 다섯 단계를 모두 마쳤어요.':''):`합격 기준은 ${Math.round(PASS*100)}점이에요. 아래에서 부족한 영역을 복습하고 다시 도전해 보세요.`}</p></div>
+    <div class="panel"><h2>영역별 점수</h2>${rows}</div>
+    <div><h2>복습하면 좋은 곳</h2><div class="wlist" style="margin-top:10px">${advice}</div></div>
+    ${wrongs.length?`<div><h2>틀린 문제</h2><div class="wlist" style="margin-top:10px">${wrongs.map(r=>wrongItem(r.it)).join('')}</div></div>`:''}
+    <div class="row"><button class="btn primary" data-act="start" data-arg="final">다시 풀기</button>
+      <button class="btn" data-act="home">홈으로</button></div>`;
+}
+function resultView(){
+  if(Q.final)return finalResult();
+  const n=Q.list.length,pct=Q.right/n;
+  const pass=!Q.review&&pct>=PASS;
+  const wrongs=Q.results.filter(r=>!r.ok);
+  const list=wrongs.map(r=>wrongItem(r.it)).join('');
+  let msg;
+  if(Q.review)msg='복습을 마쳤어요. 맞힌 항목은 오답 목록에서 줄어들어요.';
+  else if(pass){
+    msg='합격이에요. 이 세트가 완료로 표시돼요.';
+    if(Q.kind==='kana'&&stage1Done())msg+' 1단계를 모두 마쳤어요. 이제 2단계가 열렸어요.';
+    if(Q.kind==='kana'&&stage1Done())msg='합격이에요. 1단계를 모두 마쳤어요. 이제 2단계가 열렸어요.';
+    if(Q.kind==='word'&&stage2Done())msg='합격이에요. 2단계를 모두 마쳤어요. 이제 3단계 한자가 열렸어요.';
+    if(Q.kind==='kanji'&&stage3Done())msg='합격이에요. 3단계 한자를 모두 마쳤어요. 이제 4단계 문장과 문법이 열렸어요.';
+    if(Q.kind==='sent'&&unitOf(Q.setId).stage===4&&stage4Done())msg='합격이에요. 4단계를 모두 마쳤어요. 이제 5단계 실전 응용이 열렸어요.';
+    if(Q.kind==='sent'&&unitOf(Q.setId).stage===5&&passedIn(LSETS)===LSETS.length)msg='합격이에요. 실전 문장을 모두 마쳤어요.'+(store.passed.final?'':' 이제 종합 테스트에 도전해 보세요.');
+  }else msg=`합격 기준은 ${Math.round(PASS*100)}점이에요. 한 번 더 도전해 보세요.`;
+  return `<div><p class="eyebrow">${Q.review?'오답 복습':'퀴즈 결과'}</p><h1>${Q.right} / ${n}</h1></div>
+    <div class="row" style="gap:20px">
+      ${pass?'<span class="hanko">合格</span>':''}
+      <p>${msg}</p></div>
+    ${wrongs.length?`<div><h2>틀린 ${UNIT_NAME[Q.kind]}</h2><div class="wlist" style="margin-top:10px">${list}</div></div>`:'<p class="muted">모두 맞혔어요.</p>'}
+    <div class="row"><button class="btn primary" data-act="start" data-arg="${Q.setId}">다시 풀기</button>
+      <button class="btn" data-act="home">홈으로</button></div>`;
+}
+
+function render(){
+  let h='';
+  if(view==='home')h=homeView();
+  else if(view==='study')h=studyView(unitOf(studyId));
+  else if(view==='setup')h=setupView(setupId);
+  else if(view==='quiz')h=quizView();
+  else if(view==='result')h=resultView();
+  $app.innerHTML=h;
+  if(view==='study'&&kid)setupPad();
+  if(view==='quiz'&&!Q.res&&Q.mode==='speak'&&Q.typed){const a=document.getElementById('ans');if(a&&!Q.msg)a.focus();}
+  if(view==='quiz'&&!Q.res&&Q.mode==='strans'){const a=document.getElementById('tr');if(a&&Q.draft)a.value=Q.draft;}
+}
+function liveHeard(){const el=document.getElementById('heard');if(el)el.textContent=Q.heard||Q.partial||'';}
+
+/* =====================================================
+   퀴즈 진행
+   ===================================================== */
+function startFinal(){
+  const pick=(arr,n)=>shuffle(arr.slice()).slice(0,n);
+  const kana=pick(SETS.reduce((a,s)=>a.concat(s.items),[]),3),words=pick(WORDS,4),kanji=pick(KANJI_ALL,4),sents=pick(SENT_ALL,9);
+  const list=kana.concat(words,kanji,sents);
+  const modes=kana.map(()=>'choice').concat(words.map(()=>'meaning'),['kmeaning','kmeaning','kread','kread'],['smeaning','smeaning','sfill','sfill','sorder','sorder','strans','strans','strans']);
+  stage=5;
+  Q={setId:'final',final:true,modes,review:false,kind:list[0].kind,list,i:0,right:0,results:[],mode:modes[0],phase:'idle',heard:'',partial:'',collect:false,timer:null,typed:false,res:null,msg:'',choices:null,correct:null,b:null,tries:0,quiet:null,cur:null};
+  prepQuestion();view='quiz';render();
+}
+function startQuiz(id){
+  if(id==='final'){startFinal();return;}
+  const review=isReview(id);
+  let kind,pool;
+  if(review){
+    kind=reviewKind(id);
+    pool=Object.keys(store.wrong).map(k=>ALL.get(k)).filter(it=>it&&it.kind===kind);
+  }else{
+    const u=unitOf(id);kind=u.kind;pool=u.items.slice();
+  }
+  if(!pool.length){view='home';render();return;}
+  shuffle(pool);
+  const mode=kind==='kana'?store.prefs.mode:kind==='kanji'?store.prefs.kmode:kind==='sent'?store.prefs.smode:store.prefs.wmode;
+  const list=(kind==='sent'&&!review)?pool:pool.slice(0,Math.min(store.prefs.count,pool.length));
+  stage=stageOfId(id);
+  Q={setId:id,review,kind,list,i:0,right:0,results:[],mode,phase:'idle',heard:'',partial:'',collect:false,timer:null,typed:false,res:null,msg:'',choices:null,correct:null,b:null,tries:0,quiet:null,cur:null};
+  if(mode==='speak'&&!dict)Q.typed=true;
+  prepQuestion();view='quiz';render();
+}
+function prepQuestion(){
+  if(Q.final){Q.kind=Q.list[Q.i].kind;Q.mode=Q.modes[Q.i];Q.typed=false;}
+  Q.phase='idle';Q.heard='';Q.partial='';Q.collect=false;Q.res=null;Q.msg='';Q.tries=0;Q.ord=null;Q.overridden=false;Q.draft='';
+  if(Q.mode==='match'){
+    const items=Q.list.slice(Q.i*5,Q.i*5+5);
+    Q.b={items,order:shuffle(items.map((_,i)=>i)),sel:-1,doneL:[],doneR:[],missed:[],flash:-1};
+    return;
+  }
+  const it=Q.list[Q.i];
+  Q.cur=null;
+  if(Q.kind==='sent'){
+    if(Q.mode==='smeaning'){
+      const ds=[];
+      shuffle(SENT_ALL.filter(x=>x!==it&&x.set===it.set)).concat(shuffle(SENT_ALL.filter(x=>x.set!==it.set)))
+        .forEach(x=>{if(ds.length<3&&x.ko!==it.ko&&!ds.includes(x.ko))ds.push(x.ko);});
+      Q.correct=it.ko;Q.choices=shuffle([it.ko,...ds]);
+    }else if(Q.mode==='sfill'){
+      const c=it.toks[it.blank].s;
+      Q.correct=c;Q.choices=shuffle([c,...it.dist.filter(d=>d!==c).slice(0,3)]);
+    }else if(Q.mode==='sorder'){
+      const same=o=>o.every((v,i)=>it.toks[v].s===it.toks[i].s);
+      let order=shuffle(it.toks.map((_,i)=>i)),guard=0;
+      while(it.toks.length>1&&same(order)&&guard++<20)order=shuffle(order);
+      Q.ord={pool:order,picked:[]};
+    }
+    return;
+  }
+  if(Q.kind==='kanji'){
+    const mates=shuffle(KANJI_ALL.filter(x=>x!==it&&x.set===it.set)).concat(shuffle(KANJI_ALL.filter(x=>x!==it&&x.set!==it.set)));
+    if(Q.mode==='kmeaning'||Q.mode==='kword'){
+      const key=Q.mode==='kmeaning'?'mean':'k',ds=[];
+      mates.forEach(x=>{if(ds.length<3&&x[key]!==it[key]&&!ds.includes(x[key]))ds.push(x[key]);});
+      Q.correct=it[key];Q.choices=shuffle([it[key],...ds]);
+    }else{
+      const wd=it.words[Math.floor(Math.random()*it.words.length)];
+      Q.cur={id:it.id,kind:'word',w:wd.w,alt:[wd.r],r:wd.rom,base:wd.r,k:wd.w,m:wd.m,h:[wd.r]};
+      if(Q.mode==='kread'){
+        const ds=[];
+        shuffle(KWORDS_ALL.filter(x=>x.r!==wd.r)).forEach(x=>{if(ds.length<3&&!ds.includes(x.r))ds.push(x.r);});
+        Q.correct=wd.r;Q.choices=shuffle([wd.r,...ds]);
+      }
+    }
+    return;
+  }
+  if(Q.mode==='choice'){
+    const set=SETS.find(s=>s.items.some(x=>x.id===it.id)).items;
+    const others=shuffle(set.filter(x=>x.h[0]!==it.h[0]).map(x=>x.h[0]).filter((v,i,a)=>a.indexOf(v)===i)).slice(0,3);
+    Q.correct=it.h[0];Q.choices=shuffle([it.h[0],...others]);
+  }else if(Q.mode==='meaning'||Q.mode==='word'){
+    const key=Q.mode==='meaning'?'m':'w';
+    const pool=WORDS.filter(x=>x!==it&&x[key]!==it[key]);
+    const cand=shuffle(pool.filter(x=>x.topic===it.topic)).concat(shuffle(pool.filter(x=>x.topic!==it.topic)));
+    const ds=[];
+    cand.forEach(x=>{if(ds.length<3&&!ds.includes(x[key]))ds.push(x[key]);});
+    Q.correct=it[key];Q.choices=shuffle([it[key],...ds]);
+  }
+}
+function recordWord(it,ok){
+  if(Q.kind==='kanji'&&it.kind==='word')it=ALL.get(it.id);
+  Q.results.push({it,ok});
+  if(ok){Q.right++;if(store.wrong[it.id]){store.wrong[it.id]--;if(store.wrong[it.id]<=0)delete store.wrong[it.id];}}
+  else store.wrong[it.id]=(store.wrong[it.id]||0)+1;
+}
+function record(it,ok,said,label){
+  Q.res={ok,said,label};Q.phase='done';Q.collect=false;
+  recordWord(it,ok);
+  audioHint=false;save();render();
+  speak(Q.cur?Q.cur.base:it.base);
+}
+function overrideOk(){
+  const last=Q.results[Q.results.length-1];
+  if(!Q.res||Q.res.ok||!last||last.ok)return;
+  last.ok=true;Q.right++;Q.res.ok=true;Q.overridden=true;
+  const id=last.it.id;
+  if(store.wrong[id]){store.wrong[id]--;if(store.wrong[id]<=0)delete store.wrong[id];}
+  save();render();
+}
+function orderCheck(){
+  const it=Q.list[Q.i],o=Q.ord;
+  if(Q.res||o.picked.length!==it.toks.length)return;
+  const got=o.picked.map(i=>it.toks[i].s);
+  record(it,got.join('')===it.toks.map(t=>t.s).join(''),got.join(' '),'내 배열');
+}
+function submitTrans(){
+  const a=document.getElementById('tr');if(!a||Q.res)return;
+  const v=a.value.trim();
+  if(!v){Q.msg='해석을 적어 주세요. 모르면 \'모르겠어요\'를 눌러요.';render();return;}
+  record(Q.list[Q.i],judgeTrans(Q.list[Q.i],v),v,'내 해석');
+}
+function matchLeft(i){
+  const b=Q.b;if(Q.res||b.doneL.includes(i))return;
+  b.sel=i;speak(b.items[i].base);render();
+}
+function matchRight(j){
+  const b=Q.b;if(Q.res||b.sel<0||b.doneR.includes(j))return;
+  const word=b.items[b.sel],target=b.items[b.order[j]];
+  if(word===target){
+    b.doneL.push(b.sel);b.doneR.push(j);b.sel=-1;
+    if(b.doneL.length===b.items.length){
+      b.items.forEach((it,i)=>recordWord(it,!b.missed.includes(i)));
+      Q.res={board:true};save();
+    }
+    render();
+  }else{
+    if(!b.missed.includes(b.sel))b.missed.push(b.sel);
+    b.flash=j;render();
+    setTimeout(()=>{if(Q&&Q.b===b&&b.flash===j){b.flash=-1;if(view==='quiz')render();}},550);
+  }
+}
+function attempt(it,ok,said,label){
+  if(ok||Q.tries>=1){record(it,ok,said,label);return;}
+  Q.tries=1;Q.phase='idle';Q.collect=false;
+  Q.msg='"'+said+'"(으)로 들렸어요. 아쉬워요! 한 번 더 도전해 보세요. (기회 1번 남음)';
+  render();
+}
+function retryHint(){
+  return Q.tries===1?`<button class="btn" data-act="play-q">${ICON_SPK} 정답 소리 듣고 따라 하기</button>`:'';
+}
+function startListening(){
+  if(!dict||Q.phase!=='idle')return;
+  Q.phase='starting';Q.heard='';Q.partial='';Q.collect=true;Q.msg='';render();
+  dict.start({language:'ja'}).then(()=>{
+    if(Q.phase==='starting'){Q.phase='listening';Q.timer=setTimeout(finishListening,Q.kind==='sent'?15000:6000);render();}
+  }).catch(err=>{
+    const code=err&&err.code;
+    Q.collect=false;Q.phase='idle';
+    if(code==='not_granted'){Q.msg='마이크 사용이 허용되지 않았어요. 직접 입력으로 풀어 주세요.';Q.typed=true;}
+    else if(code==='unavailable'){Q.msg='이 환경에서는 일본어 음성 인식을 쓸 수 없어요. 직접 입력으로 풀어 주세요.';Q.typed=true;}
+    else if(code==='rate_limited'){Q.msg='잠시 후 다시 눌러 주세요.';}
+    else if(code==='stopped'||code==='dismissed'){Q.msg='';}
+    else{Q.msg='마이크를 시작하지 못했어요. 다시 눌러 보거나 직접 입력해 주세요.';}
+    render();
+  });
+}
+function curText(){return (Q.heard||Q.partial||'').trim();}
+function judgeSpoken(it,text){return Q.kind==='kana'?judgeSpeech(it,text):Q.kind==='sent'?judgeSent(it,text,false):judgeWordSpeech(it,text);}
+/* 듣는 도중에 이미 맞게 들렸으면 바로 확인, 아니면 말이 멈춘 뒤 1.1초 만에 확인 */
+function checkEarly(){
+  const text=curText();
+  if(!text)return;
+  if(judgeSpoken(curItem(),text)){finishListening();return;}
+  clearTimeout(Q.quiet);Q.quiet=setTimeout(finishListening,Q.kind==='sent'?1800:1100);
+}
+async function finishListening(manual){
+  if(!Q||Q.phase!=='listening')return;
+  Q.phase='judging';clearTimeout(Q.timer);clearTimeout(Q.quiet);
+  let stopP=null;
+  try{stopP=dict.stop();}catch(e){}
+  if(stopP){try{await Promise.race([stopP,new Promise(r=>setTimeout(r,500))]);}catch(e){}}
+  const it=curItem();
+  const text=curText();
+  Q.collect=false;
+  if(!text){Q.phase='idle';Q.msg='소리가 들리지 않았어요. 한 번 더 말해 보세요.';render();return;}
+  attempt(it,judgeSpoken(it,text),text,'들린 말');
+}
+function submitTyped(){
+  const a=document.getElementById('ans');if(!a)return;
+  const v=a.value.trim();
+  if(!v){Q.msg='읽는 법을 적어 주세요.';render();return;}
+  const it=curItem();
+  attempt(it,Q.kind==='kana'?judgeText(it,v):Q.kind==='sent'?judgeSent(it,v,true):judgeWordText(it,v),v,'내 답');
+}
+function finishQuiz(){
+  const pct=Q.right/Q.list.length;
+  if(!Q.review){
+    store.bestPct[Q.setId]=Math.max(store.bestPct[Q.setId]||0,pct);
+    if(pct>=PASS)store.passed[Q.setId]=true;
+    if(Q.final)store.prefs.lastFinal=areaScores(Q.results);
+    save();
+  }
+  view='result';render();window.scrollTo(0,0);
+}
+function advance(){
+  if(Q.i+1>=totalSteps())finishQuiz();
+  else{Q.i++;prepQuestion();render();}
+}
+function stopMic(){
+  if(Q){clearTimeout(Q.timer);clearTimeout(Q.quiet);Q.collect=false;}
+  try{if(dict&&dict.active())dict.stop();}catch(x){}
+}
+
+/* ---------- 이벤트 ---------- */
+$app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const act=b.dataset.act,arg=b.dataset.arg;
+  if(act==='mic'){ if(Q.phase==='idle')startListening(); else if(Q.phase==='listening')finishListening(true); return; }
+  if(act==='home'){stopMic();kid=null;view='home';render();}
+  else if(act==='stage'){stopMic();stage=Number(arg);store.prefs.stage=stage;kid=null;view='home';save();render();window.scrollTo(0,0);}
+  else if(act==='open2'||act==='open3'||act==='open4'||act==='open5'){store[act]=true;save();render();}
+  else if(act==='furi'){
+    if(view==='quiz'&&Q&&Q.mode==='strans'){const a=document.getElementById('tr');if(a)Q.draft=a.value;}
+    store.prefs.furi=!store.prefs.furi;save();render();
+  }
+  else if(act==='sopen'){
+    const it=ALL.get(arg);
+    if(it){const i=sopen.indexOf(arg);if(i>=0)sopen.splice(i,1);else{sopen.push(arg);speak(it.base);}
+      if(!revealed.includes(arg))revealed.push(arg);render();}
+  }
+  else if(act==='splay'){const it=ALL.get(arg);if(it)speak(it.base);}
+  else if(act==='opick'){const ti=Number(arg);if(Q.ord&&!Q.ord.picked.includes(ti)){Q.ord.picked.push(ti);speak(Q.list[Q.i].toks[ti].s);render();}}
+  else if(act==='ounpick'){if(Q.ord){Q.ord.picked.splice(Number(arg),1);render();}}
+  else if(act==='oreset'){if(Q.ord){Q.ord.picked=[];render();}}
+  else if(act==='ocheck'){orderCheck();}
+  else if(act==='tsubmit'){submitTrans();}
+  else if(act==='tskip'){if(!Q.res)record(Q.list[Q.i],false,'','');}
+  else if(act==='override'){overrideOk();}
+  else if(act==='study'){studyId=arg;stage=unitOf(arg).stage;kid=null;hideMeaning=false;revealed=[];sopen=[];view='study';render();window.scrollTo(0,0);}
+  else if(act==='setup'){setupId=arg;stage=stageOfId(arg);view='setup';render();window.scrollTo(0,0);}
+  else if(act==='pref-mode'){
+    const kind=kindOfId(setupId);
+    if(kind==='kana')store.prefs.mode=arg;else if(kind==='kanji')store.prefs.kmode=arg;else if(kind==='sent')store.prefs.smode=arg;else store.prefs.wmode=arg;
+    save();render();
+  }
+  else if(act==='pref-count'){store.prefs.count=Number(arg);save();render();}
+  else if(act==='start'){startQuiz(arg);window.scrollTo(0,0);}
+  else if(act==='play'){const it=ALL.get(arg);if(it){speak(it.base);playingKey=arg;if(view==='study')render();setTimeout(()=>{playingKey=null;if(view==='study')render();},700);}}
+  else if(act==='playw'){
+    const it=ALL.get(arg);
+    if(it){speak(it.base);playingKey=arg;if(!revealed.includes(arg))revealed.push(arg);render();
+      setTimeout(()=>{playingKey=null;if(view==='study')render();},700);}
+  }
+  else if(act==='veil'){hideMeaning=!hideMeaning;revealed=[];render();}
+  else if(act==='play-q'){speak(curItem().base);}
+  else if(act==='kdetail'){kid=arg;view='study';render();window.scrollTo(0,0);}
+  else if(act==='kback'){kid=null;render();window.scrollTo(0,0);}
+  else if(act==='kprev'||act==='knext'){
+    const s=unitOf(studyId),i=s.items.findIndex(x=>x.id===kid)+(act==='knext'?1:-1);
+    if(s.items[i]){kid=s.items[i].id;render();window.scrollTo(0,0);}
+  }
+  else if(act==='playk'){const k=ALL.get(arg);if(k)speak(k.words[0].r);}
+  else if(act==='playkw'){const [id,i]=arg.split('#'),k=ALL.get(id);if(k&&k.words[Number(i)])speak(k.words[Number(i)].r);}
+  else if(act==='padclear'){setupPad();}
+  else if(act==='padghost'){padGhost=!padGhost;render();}
+  else if(act==='typed'){stopMic();Q.phase='idle';Q.typed=!Q.typed;Q.msg='';render();}
+  else if(act==='submit'){submitTyped();}
+  else if(act==='choice'){const it=Q.list[Q.i];const c=Q.choices[Number(arg)];record(it,c===Q.correct,c,'내 답');}
+  else if(act==='mleft'){matchLeft(Number(arg));}
+  else if(act==='mright'){matchRight(Number(arg));}
+  else if(act==='next'){advance();}
+  else if(act==='bk-toggle'){showBackup=!showBackup;backupMsg='';render();}
+  else if(act==='bk-copy'){
+    const ta=document.getElementById('bk-out'),m=document.getElementById('bk-msg');
+    try{ta.focus();ta.select();}catch(x){}
+    const done=ok=>{if(m)m.textContent=ok?'복사했어요.':'코드가 선택됐어요. 길게 눌러 복사해 주세요.';};
+    try{navigator.clipboard.writeText(ta.value).then(()=>done(true),()=>done(false));}catch(x){done(false);}
+  }
+  else if(act==='bk-restore'){
+    const v=document.getElementById('bk-in').value;
+    backupMsg=restoreBackup(v)?'복원했어요. 합격 기록과 오답 목록이 합쳐졌어요.':'코드를 읽지 못했어요. 처음부터 끝까지 그대로 붙여넣었는지 확인해 주세요.';
+    render();
+  }
+  else if(act==='quit'){stopMic();view='home';render();}
+});
+$app.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();e.stopPropagation();submitTyped();}
+  else if(e.key==='Enter'&&e.target.id==='tr'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.stopPropagation();submitTrans();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.repeat||e.isComposing)return;
+  if(view!=='quiz'||!Q||!Q.res)return;
+  if(e.target&&e.target.closest&&e.target.closest('button'))return;
+  e.preventDefault();
+  const nb=$app.querySelector('[data-act="next"]');
+  if(nb)nb.click();
+});
+
+/* ---------- 계정 저장 연결 (db + user) ---------- */
+(async function(){
+  await Promise.resolve();
+  let db=null,uid=null;
+  try{
+    if(window.claude&&window.claude.use){
+      db=await window.claude.use('db');
+      const user=await window.claude.use('user');
+      uid=user?await user.id():null;
+    }
+  }catch(e){db=null;}
+  if(!db||!uid){setSaveState('local');return;}
+  try{
+    cloudRef=db.doc('data/users/'+uid+'/progress');
+    const snap=await cloudRef.get();
+    let remote=null;
+    if(snap.exists)remote=mergeRemote(snap.data()||{});
+    writeLocal();
+    saveState='cloud';
+    if(!remote||sig(remote)!==sig(store)){dirty=true;flushPush();}
+    if(view==='home'||view==='setup')render();
+  }catch(e){cloudRef=null;setSaveState('error');}
+})();
+
+render();
+})();
+</script>
+</body>
+</html>
